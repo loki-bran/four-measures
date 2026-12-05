@@ -5,16 +5,16 @@
   "left": {
    "t": "Open the granaries",
    "fx": {
-    "people": 40,
-    "food": -40
+    "people": 12,
+    "food": -12
    }
   },
   "right": {
    "t": "Ration by rank",
    "fx": {
-    "food": 20,
-    "people": -40,
-    "faith": -20
+    "food": 6,
+    "people": -12,
+    "faith": -6
    }
   }
  },
@@ -24,16 +24,16 @@
   "left": {
    "t": "Forgive it",
    "fx": {
-    "faith": 20,
-    "people": 20
+    "faith": 6,
+    "people": 6
    },
    "coins": -200
   },
   "right": {
    "t": "Collect it",
    "fx": {
-    "faith": -20,
-    "people": -20
+    "faith": -6,
+    "people": -6
    },
    "coins": 200
   }
@@ -44,16 +44,16 @@
   "left": {
    "t": "House them in the temple",
    "fx": {
-    "faith": 40,
-    "people": 20,
-    "food": -20
+    "faith": 12,
+    "people": 6,
+    "food": -6
    }
   },
   "right": {
    "t": "Turn them back at the gate",
    "fx": {
-    "faith": -20,
-    "people": -20
+    "faith": -6,
+    "people": -6
    },
    "coins": 100
   }
@@ -64,16 +64,16 @@
   "left": {
    "t": "Send soldiers",
    "fx": {
-    "food": 40,
-    "people": -20
+    "food": 12,
+    "people": -6
    },
    "coins": -200
   },
   "right": {
    "t": "Pay the bandits' toll",
    "fx": {
-    "food": 20,
-    "faith": -20
+    "food": 6,
+    "faith": -6
    },
    "coins": -100
   }
@@ -84,14 +84,14 @@
   "left": {
    "t": "Take the offer",
    "fx": {
-    "faith": -20
+    "faith": -6
    },
    "coins": 200
   },
   "right": {
    "t": "Refuse him",
    "fx": {
-    "faith": 20
+    "faith": 6
    },
    "coins": -200
   }
@@ -102,16 +102,16 @@
   "left": {
    "t": "Divert the water to the fields",
    "fx": {
-    "food": 40,
-    "people": -20
+    "food": 12,
+    "people": -6
    },
    "coins": -100
   },
   "right": {
    "t": "Build the city's dike",
    "fx": {
-    "people": 40,
-    "food": -20
+    "people": 12,
+    "food": -6
    }
   }
  },
@@ -121,15 +121,15 @@
   "left": {
    "t": "Declare it a blessing",
    "fx": {
-    "faith": 20,
-    "people": 20
+    "faith": 6,
+    "people": 6
    }
   },
   "right": {
    "t": "Keep the child behind temple walls",
    "fx": {
-    "faith": -20,
-    "people": 20
+    "faith": -6,
+    "people": 6
    },
    "coins": 100
   }
@@ -140,15 +140,15 @@
   "left": {
    "t": "Hold it anyway",
    "fx": {
-    "faith": 40
+    "faith": 12
    },
    "coins": -200
   },
   "right": {
    "t": "Cancel the year",
    "fx": {
-    "faith": -40,
-    "food": 20
+    "faith": -12,
+    "food": 6
    },
    "coins": 100
   }
@@ -159,15 +159,15 @@
   "left": {
    "t": "Pay 200 coins to quarantine the docks and feed the dockworkers",
    "fx": {
-    "faith": 20,
-    "food": -20
+    "faith": 6,
+    "food": -6
    },
    "coins": -200
   },
   "right": {
    "t": "Keep the trade open",
    "fx": {
-    "people": -40
+    "people": -12
    },
    "coins": 200
   }
@@ -178,14 +178,14 @@
   "left": {
    "t": "Spend on the repairs",
    "fx": {
-    "faith": 20
+    "faith": 6
    },
    "coins": -200
   },
   "right": {
    "t": "Let it stand",
    "fx": {
-    "faith": -20
+    "faith": -6
    },
    "coins": 100
   }
@@ -196,16 +196,16 @@
   "left": {
    "t": "Let her speak",
    "fx": {
-    "faith": 40,
-    "people": 20
+    "faith": 12,
+    "people": 6
    },
    "coins": -100
   },
   "right": {
    "t": "Silence her",
    "fx": {
-    "faith": -20,
-    "people": -20
+    "faith": -6,
+    "people": -6
    },
    "coins": 100
   }
@@ -216,15 +216,15 @@
   "left": {
    "t": "Accept",
    "fx": {
-    "people": -20,
-    "faith": -20
+    "people": -6,
+    "faith": -6
    },
    "coins": 200
   },
   "right": {
    "t": "Refuse",
    "fx": {
-    "faith": 20
+    "faith": 6
    },
    "coins": -100
   }
@@ -235,16 +235,16 @@
   "left": {
    "t": "Feast them",
    "fx": {
-    "food": -40,
-    "people": 40,
-    "faith": 20
+    "food": -12,
+    "people": 12,
+    "faith": 6
    }
   },
   "right": {
    "t": "Store it",
    "fx": {
-    "food": 40,
-    "people": -20
+    "food": 12,
+    "people": -6
    }
   }
  },
@@ -254,16 +254,16 @@
   "left": {
    "t": "Debate him in public",
    "fx": {
-    "faith": 40,
-    "people": -20
+    "faith": 12,
+    "people": -6
    },
    "coins": -100
   },
   "right": {
    "t": "Have him removed",
    "fx": {
-    "faith": -20,
-    "people": 20
+    "faith": -6,
+    "people": 6
    },
    "coins": 100
   }
@@ -274,16 +274,16 @@
   "left": {
    "t": "Take them in",
    "fx": {
-    "people": 40,
-    "food": -20
+    "people": 12,
+    "food": -6
    },
    "coins": -100
   },
   "right": {
    "t": "Drive them out",
    "fx": {
-    "people": -40,
-    "food": 20
+    "people": -12,
+    "food": 6
    }
   }
  },
@@ -293,15 +293,15 @@
   "left": {
    "t": "Bless the war",
    "fx": {
-    "faith": -20
+    "faith": -6
    },
    "coins": 200
   },
   "right": {
    "t": "Refuse the blessing",
    "fx": {
-    "faith": 20,
-    "people": -20
+    "faith": 6,
+    "people": -6
    },
    "coins": -200
   }
@@ -312,15 +312,15 @@
   "left": {
    "t": "Dig a new one",
    "fx": {
-    "people": 40
+    "people": 12
    },
    "coins": -200
   },
   "right": {
    "t": "Ration the water",
    "fx": {
-    "people": -20,
-    "food": 20
+    "people": -6,
+    "food": 6
    },
    "coins": 100
   }
@@ -331,15 +331,15 @@
   "left": {
    "t": "Take the money",
    "fx": {
-    "faith": -20
+    "faith": -6
    },
    "coins": 200
   },
   "right": {
    "t": "Refuse the name",
    "fx": {
-    "faith": 20,
-    "people": 20
+    "faith": 6,
+    "people": 6
    },
    "coins": -200
   }
@@ -350,15 +350,15 @@
   "left": {
    "t": "Shame him publicly",
    "fx": {
-    "people": 40,
-    "faith": 20
+    "people": 12,
+    "faith": 6
    },
    "coins": -100
   },
   "right": {
    "t": "Let it pass",
    "fx": {
-    "people": -40
+    "people": -12
    },
    "coins": 200
   }
@@ -369,15 +369,15 @@
   "left": {
    "t": "Preside over the funeral",
    "fx": {
-    "faith": 40,
-    "food": -20
+    "faith": 12,
+    "food": -6
    }
   },
   "right": {
    "t": "Stay inside the temple",
    "fx": {
-    "faith": -20,
-    "people": -20
+    "faith": -6,
+    "people": -6
    },
    "coins": 100
   }
@@ -388,14 +388,14 @@
   "left": {
    "t": "Rebuild from the temple's purse",
    "fx": {
-    "people": 40
+    "people": 12
    },
    "coins": -200
   },
   "right": {
    "t": "Let the merchants rebuild",
    "fx": {
-    "people": -20
+    "people": -6
    },
    "coins": 100
   }
@@ -406,15 +406,15 @@
   "left": {
    "t": "Set him free",
    "fx": {
-    "faith": 20,
-    "people": 20
+    "faith": 6,
+    "people": 6
    },
    "coins": -200
   },
   "right": {
    "t": "Sell him back",
    "fx": {
-    "faith": -20
+    "faith": -6
    },
    "coins": 200
   }
@@ -425,15 +425,15 @@
   "left": {
    "t": "Call it the god's warning",
    "fx": {
-    "faith": 20,
-    "people": -20
+    "faith": 6,
+    "people": -6
    }
   },
   "right": {
    "t": "Say it is only the moon",
    "fx": {
-    "people": 20,
-    "faith": -20
+    "people": 6,
+    "faith": -6
    }
   }
  },
@@ -443,15 +443,15 @@
   "left": {
    "t": "Fund them",
    "fx": {
-    "people": 40
+    "people": 12
    },
    "coins": -200
   },
   "right": {
    "t": "Skip the year",
    "fx": {
-    "people": -20,
-    "faith": -20
+    "people": -6,
+    "faith": -6
    },
    "coins": 100
   }
@@ -462,15 +462,15 @@
   "left": {
    "t": "Shelter him",
    "fx": {
-    "people": 20,
-    "faith": 20
+    "people": 6,
+    "faith": 6
    },
    "coins": -100
   },
   "right": {
    "t": "Return him",
    "fx": {
-    "people": -20
+    "people": -6
    },
    "coins": 200
   }
@@ -481,15 +481,15 @@
   "left": {
    "t": "Slaughter the rest to feed the city",
    "fx": {
-    "food": 40,
-    "people": 20
+    "food": 12,
+    "people": 6
    },
    "coins": -200
   },
   "right": {
    "t": "Keep the herd",
    "fx": {
-    "food": -40
+    "food": -12
    },
    "coins": 100
   }
@@ -500,15 +500,15 @@
   "left": {
    "t": "Bless the marriage",
    "fx": {
-    "people": 40,
-    "faith": -20
+    "people": 12,
+    "faith": -6
    }
   },
   "right": {
    "t": "Forbid it",
    "fx": {
-    "faith": 20,
-    "people": -20
+    "faith": 6,
+    "people": -6
    }
   }
  },
@@ -518,16 +518,16 @@
   "left": {
    "t": "Pay 200 coins to burn the cargo and save the crew",
    "fx": {
-    "people": 20,
-    "faith": 20,
-    "food": -20
+    "people": 6,
+    "faith": 6,
+    "food": -6
    },
    "coins": -200
   },
   "right": {
    "t": "Sell it cheap",
    "fx": {
-    "people": -40
+    "people": -12
    },
    "coins": 200
   }
@@ -538,16 +538,16 @@
   "left": {
    "t": "Hide the numbers",
    "fx": {
-    "faith": 20,
-    "people": 20
+    "faith": 6,
+    "people": 6
    },
    "coins": -100
   },
   "right": {
    "t": "Report them",
    "fx": {
-    "faith": -20,
-    "people": -20
+    "faith": -6,
+    "people": -6
    },
    "coins": 100
   }
@@ -558,16 +558,16 @@
   "left": {
    "t": "Blame the rival temple",
    "fx": {
-    "people": 40,
-    "faith": 20
+    "people": 12,
+    "faith": 6
    },
    "coins": -100
   },
   "right": {
    "t": "Say it walked away",
    "fx": {
-    "faith": 20,
-    "people": -20
+    "faith": 6,
+    "people": -6
    },
    "coins": 100
   }
@@ -579,16 +579,16 @@
   "left": {
    "t": "Seed the common fields",
    "fx": {
-    "food": 20,
-    "people": 10
+    "food": 6,
+    "people": 3
    }
   },
   "right": {
    "t": "Seed only the temple's land",
    "fx": {
-    "food": 10,
-    "faith": 10,
-    "people": -10
+    "food": 3,
+    "faith": 3,
+    "people": -3
    }
   }
  },
@@ -599,16 +599,16 @@
   "left": {
    "t": "Dig a new well",
    "fx": {
-    "people": -10,
-    "food": 20
+    "people": -3,
+    "food": 6
    },
    "coins": -200
   },
   "right": {
    "t": "Ration the water",
    "fx": {
-    "people": -20,
-    "faith": 10
+    "people": -6,
+    "faith": 3
    }
   }
  },
@@ -619,16 +619,16 @@
   "left": {
    "t": "Give the temple the first cut",
    "fx": {
-    "food": -20,
-    "faith": 20
+    "food": -6,
+    "faith": 6
    },
    "coins": 100
   },
   "right": {
    "t": "Feed the city first",
    "fx": {
-    "food": 20,
-    "faith": -20
+    "food": 6,
+    "faith": -6
    }
   }
  },
@@ -639,7 +639,7 @@
   "left": {
    "t": "Say no",
    "fx": {
-    "people": -20
+    "people": -6
    },
    "mul": {
     "food": 0.5
@@ -648,7 +648,7 @@
   "right": {
    "t": "Say yes, buy grain",
    "fx": {
-    "food": 50
+    "food": 15
    },
    "coins": -100
   }

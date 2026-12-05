@@ -15,15 +15,15 @@ assert(p.bars.food === 60 && p.coin === 400, 'Poseidon starts 60 food / 400 coin
 let h = E.fresh('hades');
 assert(h.bars.faith === 60 && h.bars.people === 40, 'Hades starts 60 faith / 40 people: ' + JSON.stringify(h.bars));
 
-// 1 point = 5% (Xenia 12-06): a stored 20 moves 5, a stored 40 moves 10.
-// n01 right from Zeus start (60/50/40): people 60-10=50, food 50+5=55, faith 40-5=35
+// 1 point = 1 percentage point (Xenia 12-06), and the deck is written in points:
+// n01 right from Zeus start (60/50/40): people 60-12=48, food 50+6=56, faith 40-6=34
 let r = E.play(s, card('n01'), 'right');
-assert(r.state.bars.people === 50 && r.state.bars.food === 55 && r.state.bars.faith === 35, 'n01 right deltas: ' + JSON.stringify(r.state.bars));
+assert(r.state.bars.people === 48 && r.state.bars.food === 56 && r.state.bars.faith === 34, 'n01 right deltas: ' + JSON.stringify(r.state.bars));
 assert(!r.state.over, 'n01 right is alive');
 
-// n03 left: people 60+5=65; faith 40+10=50; food 50-5=45
+// n03 left: people 60+6=66; faith 40+12=52; food 50-6=44
 let r2 = E.play(s, card('n03'), 'left');
-assert(r2.state.bars.people === 65 && r2.state.bars.faith === 50 && r2.state.bars.food === 45, 'n03 left deltas: ' + JSON.stringify(r2.state.bars));
+assert(r2.state.bars.people === 66 && r2.state.bars.faith === 52 && r2.state.bars.food === 44, 'n03 left deltas: ' + JSON.stringify(r2.state.bars));
 
 // coin gate: n09 left costs 200
 let poor = E.fresh('zeus'); poor.coin = 100;
@@ -33,7 +33,7 @@ assert(E.affordable(rich, card('n09').left) === true, '500 coins can pay 200');
 let pay = E.play(rich, card('n09'), 'left');
 assert(pay.state.coin === 300, 'coin after paying 200: ' + pay.state.coin);
 
-// edge: 95 + 10 = 105 is over, and dead
+// edge: 95 + 12 = 107 is over, and dead
 let edge = E.fresh('zeus'); edge.bars.people = 95;
 let over = E.play(edge, card('n01'), 'left');
 assert(over.state.bars.people >= 100, 'over 100 prints the value');
@@ -41,13 +41,13 @@ assert(over.state.over, 'over 100 is dead');
 
 // both walls end the run, and each prints its own ending text
 let hi = E.fresh('zeus'); hi.bars.people = 95;
-let hiR = E.play(hi, card('n01'), 'left');          // people 95+10 = 105
+let hiR = E.play(hi, card('n01'), 'left');          // people 95+12 = 107
 assert(hiR.state.over && hiR.state.bars.people >= 100, "people at 100 ends the run: " + hiR.state.bars.people);
 const hiEnd = E.ending(hiR.state);
 assert(/Overcrowded/.test(hiEnd.body), '100 ending prints its own line: ' + hiEnd.body);
 
-let lo = E.fresh('zeus'); lo.bars.people = 10;
-let loR = E.play(lo, card('n01'), 'right');         // people 10-10 = 0
+let lo = E.fresh('zeus'); lo.bars.people = 12;
+let loR = E.play(lo, card('n01'), 'right');         // people 12-12 = 0
 assert(loR.state.over && loR.state.bars.people === 0, 'people at 0 ends the run');
 const loEnd = E.ending(loR.state);
 assert(loEnd.body !== hiEnd.body, 'a full meter and an empty meter print different endings');
@@ -92,7 +92,7 @@ function halvedFrom(food){
   const st = E.fresh('hades'); st.bars.food = food; st.draws = 7;
   const out = E.play(st, winter, 'left');
   assert(out.state.bars.food === Math.floor(food * 0.5), 'food ' + food + ' halved to ' + out.state.bars.food);
-  assert(out.state.bars.people === 35, 'say no costs 5 people: ' + out.state.bars.people);
+  assert(out.state.bars.people === 34, 'say no costs 6 people: ' + out.state.bars.people);
   return out.state;
 }
 halvedFrom(50);

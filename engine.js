@@ -9,13 +9,14 @@
   const COIN0 = 500;
   const RUN = 8;
 
-  // The deck is written in points: one point is a stored 20.
-  // v3 paid 20% per point, so a stored 40 moved 40% and two good draws filled a
-  // bar from 50. Xenia, 2026-12-06: one point is 5% (2 points = 10%), so the
-  // stored 40 moves 10 and the biggest card (50) moves 12.5. Her number, not a
-  // judgement call: it is the one constant to change for a different scale.
-  const CARD_SCALE = 0.25;   // percentage points per stored unit (20 stored = 1 point = 5%)
-  const BIG_HIT = 50 * CARD_SCALE; // the deck's largest single meter swing at this scale
+  // One printed point is one percentage point (Ella via Xenia, 2026-12-06: stay
+  // true to the pointing system, 1pt = 1pt). There is no hidden multiplier on a
+  // card: the number the card prints is what the bar moves. The deck itself was
+  // re-written into smaller points the same night, because with the old
+  // 10/20/40/50 cards a single draw moved half a bar and the reign ended on
+  // draw 3. Keep this at 1; change the deck's numbers, not this constant.
+  const CARD_SCALE = 1;
+  const BIG_HIT = 15;        // the deck's largest single meter swing (gold pulse)
   const SEASONS = ['spring', 'summer', 'autumn', 'winter'];
   const SEASON_DRAWS = 2; // each season lasts two draws; 8 draws = one full year
 
