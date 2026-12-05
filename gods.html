@@ -26,6 +26,7 @@
 
   .line { text-align:center; margin:22px auto 0; max-width:34ch; font-family:Georgia,serif;
           color:#f4dfad; font-size:clamp(16px,3.4vw,20px); line-height:1.35; }
+  .line .fate { display:block; margin-top:8px; color:var(--dim); font-family:ui-monospace,Menlo,monospace; font-size:12px; letter-spacing:.14em; text-transform:uppercase; }
   .startbar { text-align:center; margin-top:14px; }
   .btn { font:inherit; color:#16181d; background:var(--gold); border:0; border-radius:10px; padding:12px 16px; cursor:pointer; }
   .btn:hover { filter:brightness(1.08); }
@@ -51,7 +52,7 @@
     <p class="line" id="line">Press the button when you are ready.</p>
     <div class="startbar">
       <button class="btn big" id="call">Call the gods</button>
-      <button class="btn big hidden" id="start">Start your priesthood</button>
+      <button class="btn big hidden" id="start">Begin your priesthood</button>
     </div>
   </section>
 </div>
@@ -82,9 +83,7 @@
     i += 1;
   }, 110);
 
-  function callGods(){
-    if (drawn) return;
-    drawn = want || pickGod();
+  function settle(){
     clearInterval(timer);
     frames.forEach(function(img){
       img.classList.remove('on');
@@ -92,14 +91,21 @@
     });
     const god = window.Engine && window.Engine.GODS[drawn];
     $('line').textContent = 'You are the priest/priestess of ' + (god ? god.name : drawn) + '.';
-    $('call').classList.add('hidden');
     const start = $('start');
     start.classList.remove('hidden');
     start.onclick = function(){ location.href = 'game.html?god=' + drawn + '&v=14'; };
   }
 
+  function callGods(){
+    if (drawn) return;
+    drawn = want || pickGod();
+    $('call').classList.add('hidden');
+    $('line').innerHTML = 'The thread is turning...<span class="fate">The fates are weaving your destiny.</span>';
+    setTimeout(settle, 1600);   // the thread turns, then the button becomes Begin your priesthood
+  }
+
   $('call').onclick = callGods;
-  if (want) setTimeout(callGods, 1700);   // ?god= preview skips the call
+  if (want){ drawn = want; setTimeout(settle, 1700); }   // ?god= preview skips the call
 })();
 </script>
 </body>
