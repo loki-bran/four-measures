@@ -6,17 +6,23 @@ function assert(cond, msg){ if(!cond) throw new Error(msg); }
 
 // fresh state
 let s = E.fresh('zeus');
-assert(s.bars.people === 50 && s.bars.food === 50 && s.bars.faith === 50, 'bars start 50');
+assert(s.bars.people === 60 && s.bars.food === 50 && s.bars.faith === 40, 'bars start 60/50/40');
 assert(s.coin === 500, 'coin starts 500');
 
-// n01 right: people 50-40=10, food 50+20=70, faith 50-20=30; Zeus curse is faith loss, -10 => 20
+// boon and curse are opening state, applied once in fresh(): Poseidon -100 coins, +10 food
+let p = E.fresh('poseidon');
+assert(p.bars.food === 60 && p.coin === 400, 'Poseidon starts 60 food / 400 coins: ' + JSON.stringify(p.bars) + ' ' + p.coin);
+let h = E.fresh('hades');
+assert(h.bars.faith === 60 && h.bars.people === 40, 'Hades starts 60 faith / 40 people: ' + JSON.stringify(h.bars));
+
+// n01 right from Zeus start (60/50/40): people 60-40=20, food 50+20=70, faith 40-20=20
 let r = E.play(s, card('n01'), 'right');
-assert(r.state.bars.people === 10 && r.state.bars.food === 70 && r.state.bars.faith === 20, 'n01 right deltas + curse: ' + JSON.stringify(r.state.bars));
+assert(r.state.bars.people === 20 && r.state.bars.food === 70 && r.state.bars.faith === 20, 'n01 right deltas: ' + JSON.stringify(r.state.bars));
 assert(!r.state.over, 'n01 right is alive');
 
-// n03 left: people 50+20=70, then Zeus boon +10 => 80; faith 50+40=90; food 50-20=30
+// n03 left: people 60+20=80; faith 40+40=80; food 50-20=30
 let r2 = E.play(s, card('n03'), 'left');
-assert(r2.state.bars.people === 80 && r2.state.bars.faith === 90 && r2.state.bars.food === 30, 'n03 left deltas + boon: ' + JSON.stringify(r2.state.bars));
+assert(r2.state.bars.people === 80 && r2.state.bars.faith === 80 && r2.state.bars.food === 30, 'n03 left deltas: ' + JSON.stringify(r2.state.bars));
 
 // coin gate: n09 left costs 200
 let poor = E.fresh('zeus'); poor.coin = 100;
@@ -50,6 +56,28 @@ E.BARS.forEach(function (b) {
     assert(E.ENDINGS[b][at] && E.ENDINGS[b][at].length > 40, 'ending text for ' + b + ' at ' + at);
   });
 });
+
+// seasons advance every two draws, and the season deck has one card per season
+assert(E.seasonOf(E.fresh('zeus')) === 'spring', 'draw 0 is spring');
+const seen = [];
+for (let i = 0; i <= 8; i++) { seen.push(E.seasonOf({ draws: i })); }
+assert(seen[0] === 'spring' && seen[1] === 'spring' && seen[2] === 'summer' && seen[4] === 'autumn' && seen[6] === 'winter', 'season ladder: ' + seen.join(','));
+const seasonCards = DECK.filter(function (c) { return c.season; });
+assert(seasonCards.length === 4, 'four season cards, got ' + seasonCards.length);
+E.SEASONS.forEach(function (name) {
+  assert(seasonCards.filter(function (c) { return c.season === name; }).length === 1, 'one card per season: ' + name);
+});
+
+// one deck per reign: 8 cards, each season card lands inside its own two-draw window
+const built = E.buildDeck(DECK);
+assert(built.length === E.RUN, 'built deck length ' + built.length);
+E.SEASONS.forEach(function (name, si) {
+  const idx = built.findIndex(function (c) { return c.season === name; });
+  assert(idx >= si * E.SEASON_DRAWS && idx < (si + 1) * E.SEASON_DRAWS, name + ' card at slot ' + idx);
+});
+assert(built.every(function (c) { return c; }), 'no empty slots');
+const plain = built.filter(function (c) { return !c.season; });
+assert(plain.every(function (c) { return !c.season; }) && plain.length === E.RUN - 4, 'normal cards fill the rest');
 
 // run length
 let s2 = E.fresh('zeus');

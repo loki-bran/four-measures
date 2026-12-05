@@ -1,29 +1,47 @@
-# Priest of the Four — v2 rules (trial build)
+# Priest of the Four — v3 rules (trial build)
 
-These are the rules I am building the 30-card deck against. Xenia's rulings 2026-12-05.
+Xenia's rulings 2026-12-05. v3 changes two things from v2: the god's boon and curse
+are applied at the start of the reign instead of waiting for a trigger, and the
+season turns every two draws with one season card per turn of the year.
 
 ## The board
-- **People, Food, Faith** are percentage bars. Each starts at **50%**. Each is clamped to **0–100%** for display, and a run ends the moment any of the three reaches **0% or 100%**.
-- **Coin** is a purse, not a bar. Start at **500 coins**. It is shown as a number. A cost is paid only if the purse can cover it; an option you cannot afford is disabled. Hitting 0 coins does **not** end the run by itself, because the whole point of a paid rescue is that you can choose to go broke and live.
-- **Card points:** one printed point = **20 percentage points**. A card that says `people +1` prints `people +20%`. A boon or curse is fixed at **10 percentage points** (half a card point).
-- **Run length for the trial:** **8 draws**. The deck is a shuffle bag; when it empties, reshuffle. With 30 cards an 8-draw trial will not normally cycle.
-- **Win:** finish the 8 draws with People, Food and Faith all strictly between 0% and 100%.
-- **Over 100%:** no living state sits above 100%. The bar can flash past the top on the killing move (a boon can push it to 110 for that frame), but reaching 100 ends the run in the same frame. 100 is a wall, not a soft cap.
-- **Endings:** every run that ends prints a line for the meter and the side it hit. The six lines in `engine.js` (`ENDINGS`) are stubs that name the state plainly; Xenia writes the real ones over them without changing any rule.
-- **God-neutral normal cards:** every priest sees the same dilemmas. The god changes only the reveal, the boon, the curse, and which divine encounters can land.
-- **Trial gods:** Zeus, Poseidon, Hades. One boon line and one curse line under each god's photo.
-- **Divine encounters** are shuffled into the deck as a random subset; the priest does not meet all of them in one run.
+- **People, Food, Faith** are percentage bars, each starting at **50%** before the god.
+- Any bar reaching **0% or 100%** ends the run, and each wall has its own ending line.
+- **Coin** is a purse, not a bar. Start at **500 coins**. An option you cannot afford is
+  disabled, and hitting 0 coins does not end the run by itself.
+- **Card points:** one printed point = **20 percentage points**. Boons and curses are
+  **10 percentage points** or 100 coins.
+- **Run length:** **8 draws**. Seasons run two draws each, so a reign is one year:
+  spring (draws 1-2), summer (3-4), autumn (5-6), winter (7-8).
 
-## Card shape
-Each normal card has two swipe options. Both options print their full effect:
+## The god
+The boon and the curse land on the opening state, before the first card:
 
-```
-People +20%   Food -40%   Faith 0   Coins -200
-```
+| God | Boon (start) | Curse (start) |
+|---|---|---|
+| Zeus | People +10% | Faith -10% |
+| Poseidon | Food +10% | Coins -100 |
+| Hades | Faith +10% | People -10% |
 
-A paid rescue is just an option with a negative coin delta: `pay 200 coins, people do not fall`. The player sees the price on the button, so the trap is not hidden information. The trap is that the bars look healthy until a divine encounter moves one of them by more than the normal deck trained the player to expect.
+So Poseidon opens at 60% food and 400 coins. The table prints the same two lines on
+the god card, and the bars show the modified start before the first draw.
+
+## Cards
+- **Normal cards are god-neutral.** The god only changes the opening state.
+- Each normal card has two swipe options, left = refuse, right = accept. Both options
+  print their full effect under the choice, before you swipe.
+- **Season cards** carry a season tag and are dealt only inside that season's two
+  draws: one season card per season per reign.
+- A paid rescue is an option with a negative coin delta. The player sees the price on
+  the button, so the trap is not hidden information.
+
+## Endings
+Every run that ends prints a line for the meter and the wall it hit. The six lines live
+in `engine.js` (`ENDINGS`) and are stubs that name the state plainly; Xenia writes the
+real ones over them without changing any rule.
 
 ## What this buys
-- The normal deck can be solved by attention: every delta is visible, and a careful player can usually keep the three bars near 50%.
-- The threat has to come from the divine encounters, not from hidden normal-card math.
-- Coin is the escape hatch, not a fourth survival bar. Spending it down to 0 is a valid losing position that the player chose.
+- The opening state is public and fixed, so the player can plan the first draw.
+- The normal deck can still be solved by attention: every delta is visible.
+- The threat has to come from a meter already sitting near a wall when a season card
+  lands on it, not from hidden normal-card math.

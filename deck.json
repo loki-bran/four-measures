@@ -571,5 +571,84 @@
    },
    "coins": 100
   }
+ },
+ {
+  "id": "n31",
+  "season": "spring",
+  "text": "Spring. The fields are ready and the people want a planting they can trust.",
+  "left": {
+   "t": "Seed the common fields",
+   "fx": {
+    "food": 20,
+    "people": 10
+   }
+  },
+  "right": {
+   "t": "Seed only the temple's land",
+   "fx": {
+    "food": 10,
+    "faith": 10,
+    "people": -10
+   }
+  }
+ },
+ {
+  "id": "n32",
+  "season": "summer",
+  "text": "Summer. The heat takes more water than the wells can give.",
+  "left": {
+   "t": "Dig a new well",
+   "fx": {
+    "people": -10,
+    "food": 20
+   },
+   "coins": -200
+  },
+  "right": {
+   "t": "Ration the water",
+   "fx": {
+    "people": -20,
+    "faith": 10
+   }
+  }
+ },
+ {
+  "id": "n33",
+  "season": "autumn",
+  "text": "Autumn. The harvest is in, and the temple asks for its share first.",
+  "left": {
+   "t": "Give the temple the first cut",
+   "fx": {
+    "food": -20,
+    "faith": 20
+   },
+   "coins": 100
+  },
+  "right": {
+   "t": "Feed the city first",
+   "fx": {
+    "food": 20,
+    "faith": -20
+   }
+  }
+ },
+ {
+  "id": "n34",
+  "season": "winter",
+  "text": "Winter. The people are asking for food.",
+  "left": {
+   "t": "Say no",
+   "fx": {
+    "food": -50,
+    "people": -20
+   }
+  },
+  "right": {
+   "t": "Say yes, buy grain",
+   "fx": {
+    "food": 50
+   },
+   "coins": -100
+  }
  }
 ]

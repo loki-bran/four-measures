@@ -8,39 +8,44 @@
   const START = 50;
   const COIN0 = 500;
   const RUN = 8;
+  const SEASONS = ['spring', 'summer', 'autumn', 'winter'];
+  const SEASON_DRAWS = 2; // each season lasts two draws; 8 draws = one full year
 
+  // Xenia, 2026-12-05: the boon and the curse are applied at the start of the
+  // reign, not on a later trigger. Poseidon starts you at 60% food and 400 coins.
   const GODS = {
     zeus: {
       id: 'zeus', name: 'Zeus', domain: 'Sky, oath, the city',
-      boon: { text: 'First People gain: +10%', trigger: 'people-gain', add: { people: 10 } },
-      curse: { text: 'First Faith loss: -10%', trigger: 'faith-loss', add: { faith: -10 } }
+      boon: { text: 'Start: People +10%', add: { people: 10 } },
+      curse: { text: 'Start: Faith -10%', add: { faith: -10 } }
     },
     poseidon: {
       id: 'poseidon', name: 'Poseidon', domain: 'Sea, horses, the deep',
-      boon: { text: 'First Food gain: +10%', trigger: 'food-gain', add: { food: 10 } },
-      curse: { text: 'First coin gain: -100 coins', trigger: 'coin-gain', add: { coin: -100 } }
+      boon: { text: 'Start: Food +10%', add: { food: 10 } },
+      curse: { text: 'Start: Coins -100', add: { coin: -100 } }
     },
     hades: {
       id: 'hades', name: 'Hades', domain: 'Underworld, wealth, the dead',
-      boon: { text: 'First Faith gain: +10%', trigger: 'faith-gain', add: { faith: 10 } },
-      curse: { text: 'First People loss: -10%', trigger: 'people-loss', add: { people: -10 } }
+      boon: { text: 'Start: Faith +10%', add: { faith: 10 } },
+      curse: { text: 'Start: People -10%', add: { people: -10 } }
     }
   };
 
   function fresh(godId) {
     const god = GODS[godId] || GODS.zeus;
-    return {
+    const state = {
       god: god.id,
       bars: { people: START, food: START, faith: START },
       coin: COIN0,
       draws: 0,
       over: false,
       alive: true,
-      boonUsed: false,
-      curseUsed: false,
       notes: [],
       history: []
     };
+    applyAdd(state, god.boon.add, god.name + ' boon (start)');
+    applyAdd(state, god.curse.add, god.name + ' curse (start)');
+    return state;
   }
 
   function clone(s) {
@@ -51,8 +56,6 @@
       draws: s.draws,
       over: s.over,
       alive: s.alive,
-      boonUsed: s.boonUsed,
-      curseUsed: s.curseUsed,
       notes: s.notes.slice(),
       history: s.history.slice()
     };
@@ -75,16 +78,6 @@
       faith: opt.fx && opt.fx.faith ? opt.fx.faith : 0,
       coin: opt.coins || 0
     };
-  }
-
-  function trigger(trigger, d) {
-    if (trigger === 'people-gain') return d.people > 0;
-    if (trigger === 'people-loss') return d.people < 0;
-    if (trigger === 'food-gain') return d.food > 0;
-    if (trigger === 'faith-gain') return d.faith > 0;
-    if (trigger === 'faith-loss') return d.faith < 0;
-    if (trigger === 'coin-gain') return d.coin > 0;
-    return false;
   }
 
   function applyAdd(state, add, label) {
@@ -116,16 +109,6 @@
     });
     if (d.coin) next.coin += d.coin;
 
-    const god = GODS[next.god];
-    if (!next.boonUsed && trigger(god.boon.trigger, d)) {
-      next.boonUsed = true;
-      applyAdd(next, god.boon.add, god.name + ' boon');
-    }
-    if (!next.curseUsed && trigger(god.curse.trigger, d)) {
-      next.curseUsed = true;
-      applyAdd(next, god.curse.add, god.name + ' curse');
-    }
-
     next.draws += 1;
     next.over = dead(next);
     next.alive = !next.over;
@@ -150,6 +133,32 @@
     }
   };
 
+  // The deck for one reign: one card of each season in its own two-draw window,
+  // the rest normal cards in shuffled order. Every card in the pool is a partner
+  // of the same season the priest is living in.
+  function buildDeck(deck, random) {
+    const rnd = random || Math.random;
+    const normals = deck.filter(function (c) { return !c.season; });
+    for (let i = normals.length - 1; i > 0; i--) {
+      const j = Math.floor(rnd() * (i + 1));
+      const t = normals[i]; normals[i] = normals[j]; normals[j] = t;
+    }
+    const out = [];
+    for (let i = 0; i < RUN; i++) out.push(null);
+    SEASONS.forEach(function (name, si) {
+      const sc = deck.filter(function (c) { return c.season === name; });
+      if (!sc.length) return;
+      out[si * SEASON_DRAWS + Math.floor(rnd() * SEASON_DRAWS)] = sc[0];
+    });
+    let n = 0;
+    for (let i = 0; i < out.length; i++) if (!out[i]) out[i] = normals[n++];
+    return out;
+  }
+
+  function seasonOf(state) {
+    return SEASONS[Math.min(SEASONS.length - 1, Math.floor(state.draws / SEASON_DRAWS))];
+  }
+
   function ending(state) {
     if (!state.over) {
       if (state.draws >= RUN) return { title: 'The four measures hold.', body: 'You finish the reign with the city still standing.' };
@@ -166,6 +175,7 @@
   return {
     BARS: BARS, START: START, COIN0: COIN0, RUN: RUN, GODS: GODS,
     fresh: fresh, clone: clone, affordable: affordable, rawDeltas: rawDeltas,
-    dead: dead, play: play, ending: ending, ENDINGS: ENDINGS
+    dead: dead, play: play, ending: ending, ENDINGS: ENDINGS,
+    SEASONS: SEASONS, SEASON_DRAWS: SEASON_DRAWS, seasonOf: seasonOf, buildDeck: buildDeck
   };
 }));
