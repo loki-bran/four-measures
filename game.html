@@ -9,11 +9,21 @@
   * { box-sizing:border-box; }
   body { margin:0; min-height:100vh; background:radial-gradient(circle at 50% 0%, #222838 0%, var(--bg) 55%); color:var(--ink); font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; }
   .wrap { max-width:980px; margin:0 auto; padding:20px; }
-  .mast { display:flex; align-items:baseline; justify-content:space-between; gap:14px; margin-bottom:14px; flex-wrap:wrap; }
-  h1 { font-family: Georgia, serif; font-weight:500; letter-spacing:.04em; margin:0; color:#f4dfad; font-size:clamp(22px,4.6vw,34px); }
-  .back { color:#8f9bad; text-decoration:none; font-size:12px; letter-spacing:.08em; }
-  .back:hover { color:#f4dfad; }
   .board { background:linear-gradient(180deg,rgba(255,255,255,.035),rgba(255,255,255,.008)); border:1px solid #2d3547; border-radius:16px; padding:18px; box-shadow:0 18px 60px rgba(0,0,0,.35); }
+
+  .templehead { display:flex; align-items:flex-start; gap:14px; margin-bottom:18px; flex-wrap:wrap; }
+  .templehead .seal { width:76px; height:76px; border-radius:10px; border:1px solid rgba(212,168,67,.45); object-fit:cover; }
+  .templehead h1 { font-family:Georgia, serif; font-weight:500; letter-spacing:.05em; margin:0 0 4px; color:#f4dfad; font-size:clamp(22px,4.6vw,32px); }
+  .templehead .deityfx { font-size:13px; line-height:1.6; color:#b9c2d2; }
+  .templehead .deityfx .boon { color:#9fd8b6; }
+  .templehead .deityfx .curse { color:#e8a89e; }
+
+  .topline { display:flex; justify-content:space-between; gap:12px; align-items:center; margin-bottom:14px; flex-wrap:wrap; }
+  .chip { border:1px solid #604f2e; background:#211c14; color:#f4dfad; padding:8px 12px; border-radius:999px; font-size:13px; }
+  .chip.season { border-color:#2d4b3d; background:#141f19; color:#9fd8b6; }
+  .chip.pulse { animation:chipPulse .45s ease-in-out infinite; }
+  @keyframes chipPulse { 0%,100%{ transform:scale(1); } 50%{ transform:scale(1.06); box-shadow:0 0 14px rgba(212,168,67,.55); } }
+
   .meters { display:grid; gap:12px; }
   .meter { display:grid; grid-template-columns:80px 1fr 52px; align-items:center; gap:10px; }
   .label { color:#aab4c4; font-size:12px; text-transform:uppercase; letter-spacing:.1em; }
@@ -23,11 +33,15 @@
   .food .fill { background:linear-gradient(90deg,#2d6d4d,var(--green)); }
   .faith .fill { background:linear-gradient(90deg,#5f4d9e,var(--violet)); }
   .num { text-align:right; font-size:13px; color:#d8d2c2; }
-  .topline { display:flex; justify-content:space-between; gap:12px; align-items:center; margin-bottom:18px; flex-wrap:wrap; }
-  .chip { border:1px solid #604f2e; background:#211c14; color:#f4dfad; padding:8px 12px; border-radius:999px; font-size:13px; }
-  .chip.season { border-color:#2d4b3d; background:#141f19; color:#9fd8b6; }
-  .godcard { margin-top:18px; border:1px solid #5e4a27; background:linear-gradient(180deg,#241f16,#171b25); border-radius:14px; padding:14px 16px; }
-  .priesthood { font-family:Georgia,serif; color:#f4dfad; font-size:clamp(17px,3.4vw,22px); line-height:1.3; }
+
+  /* The name on the meter pulses when a swipe would move it; gold when the loss is great. */
+  .label.pulse { animation:labelPulse .5s ease-in-out infinite; color:#f4dfad; }
+  .meter.people .label.pulse { text-shadow:0 0 12px rgba(212,168,67,.8); }
+  .meter.food .label.pulse { text-shadow:0 0 12px rgba(99,183,125,.8); }
+  .meter.faith .label.pulse { text-shadow:0 0 12px rgba(154,130,214,.85); }
+  .label.pulse.gold { color:#ffd76a; text-shadow:0 0 14px rgba(255,205,90,.95); }
+  @keyframes labelPulse { 0%,100%{ opacity:1; transform:scale(1); } 50%{ opacity:.45; transform:scale(1.07); } }
+
   .scene { margin-top:18px; touch-action:pan-y; user-select:none; }
   .card { background:#1e2431; border:1px solid #343e53; border-radius:14px; padding:22px; min-height:210px; display:flex; flex-direction:column; justify-content:center; cursor:grab; }
   .card.dragging { cursor:grabbing; transition:none; }
@@ -41,39 +55,39 @@
   .swipe .dir { font-size:clamp(19px,3.9vw,24px); letter-spacing:.12em; text-transform:uppercase; color:#f4dfad; font-weight:600; }
   .swipe .choice { font-size:clamp(15px,2.9vw,17px); font-family:Georgia,serif; color:#cfd6e2; line-height:1.3; }
   .swipe.right-swipe { align-items:flex-end; text-align:right; }
-  .swipe .cost { font-size:12px; line-height:1.6; color:#aab4c4; min-height:20px; }
-  .swipe .cost .delta { display:block; }
-  .swipe .cost .bad { color:var(--red); }
-  .swipe .cost .good { color:var(--green); }
   .swipe:hover .choice { color:#ffe9b8; }
   .swipe:disabled { opacity:.35; cursor:not-allowed; }
   .log { margin-top:18px; padding:14px; background:#121722; border:1px solid #263043; border-radius:10px; min-height:54px; font-size:13px; line-height:1.5; white-space:pre-wrap; color:#aeb8c9; }
   .hidden { display:none; }
-  .btn { font:inherit; color:#16181d; background:var(--gold); border:0; border-radius:10px; padding:12px 16px; cursor:pointer; }
-  .btn:hover { filter:brightness(1.08); }
-  @media (max-width:560px){ .meter { grid-template-columns:64px 1fr 44px; } .wrap{ padding:14px; } }
+  @media (max-width:560px){ .meter { grid-template-columns:64px 1fr 44px; } .wrap{ padding:14px; } .templehead .seal{ width:64px; height:64px; } }
 </style>
 </head>
 <body>
 <div class="wrap">
-  <div class="mast">
-    <h1>Temple of</h1>
-  </div>
-
   <div class="board" id="board">
+    <div class="templehead">
+      <img class="seal" id="seal" src="img/zeus.jpg?v=2" alt="The temple's god">
+      <div>
+        <h1 id="templeName">Temple of —</h1>
+        <div class="deityfx">
+          <div class="boon" id="boon">Boon: —</div>
+          <div class="curse" id="curse">Curse: —</div>
+        </div>
+      </div>
+    </div>
+
     <div class="topline">
       <div class="chip" id="coin">500 coins</div>
       <div class="chip season" id="season">Spring</div>
       <div class="chip" id="turn">Draw 1 of 8</div>
     </div>
+
     <div class="meters">
-      <div class="meter people"><div class="label">People</div><div class="track"><div class="fill" id="peopleFill"></div></div><div class="num" id="peopleNum">50%</div></div>
-      <div class="meter food"><div class="label">Food</div><div class="track"><div class="fill" id="foodFill"></div></div><div class="num" id="foodNum">50%</div></div>
-      <div class="meter faith"><div class="label">Faith</div><div class="track"><div class="fill" id="faithFill"></div></div><div class="num" id="faithNum">50%</div></div>
+      <div class="meter people"><div class="label" id="peopleLabel">People</div><div class="track"><div class="fill" id="peopleFill"></div></div><div class="num" id="peopleNum">50%</div></div>
+      <div class="meter food"><div class="label" id="foodLabel">Food</div><div class="track"><div class="fill" id="foodFill"></div></div><div class="num" id="foodNum">50%</div></div>
+      <div class="meter faith"><div class="label" id="faithLabel">Faith</div><div class="track"><div class="fill" id="faithFill"></div></div><div class="num" id="faithNum">50%</div></div>
     </div>
-    <div class="godcard" id="godcard">
-      <div class="priesthood" id="priesthood">You are the priest/priestess of &#8212;.</div>
-    </div>
+
     <div class="scene" id="scene">
       <div class="card" id="card">
         <h2 id="cardId">Card</h2>
@@ -85,19 +99,17 @@
       <button class="swipe" id="left" disabled>
         <span class="dir">Swipe left</span>
         <span class="choice" id="leftChoice">Left</span>
-        <span class="cost" id="leftCost"></span>
       </button>
       <button class="swipe right-swipe" id="right" disabled>
         <span class="dir">Swipe right</span>
         <span class="choice" id="rightChoice">Right</span>
-        <span class="cost" id="rightCost"></span>
       </button>
     </div>
     <div class="log" id="log">No move yet.</div>
   </div>
 </div>
-<script src="deck.js?v=10"></script>
-<script src="engine.js?v=11"></script>
+<script src="deck.js?v=11"></script>
+<script src="engine.js?v=12"></script>
 <script>
 (function(){
   const E = window.Engine;
@@ -108,20 +120,36 @@
 
   function $(id){ return document.getElementById(id); }
   function pct(v){ return Math.max(0, Math.min(100, v)); }
-  function fmt(n){ return (n > 0 ? '+' : '') + n + '%'; }
+  function fmt(n){ return (n > 0 ? '+' : '') + n; }
 
-  // One delta per line, and each line is a shade smaller than the choice text.
-  function consequence(opt){
-    const lines = [];
+  function addLine(add){
+    const bits = [];
+    BARS.forEach(function(b){
+      if (add[b]) bits.push(NAMES[b] + ' ' + fmt(add[b]) + '%');
+    });
+    if (add.coin) bits.push('Coins ' + fmt(add.coin));
+    return bits.join(', ');
+  }
+
+  // No numbers on the swipe: the meter names pulse instead. The pulse is gold
+  // only when the loss is great, and a halving always counts as great.
+  function pulseSide(opt){
     const fx = opt.fx || {};
-    BARS.forEach(b => {
-      if (fx[b]) lines.push({ text: NAMES[b] + ' ' + fmt(fx[b]), good: fx[b] > 0 });
+    BARS.forEach(function(b){
+      const el = $(b + 'Label');
+      el.classList.remove('pulse', 'gold');
+      const loss = fx[b] ? -fx[b] : 0;
+      const halved = opt.mul && opt.mul[b];
+      if (loss > 0 || halved) {
+        el.classList.add('pulse');
+        if (halved || loss >= 40) el.classList.add('gold');
+      }
     });
-    if (opt.mul) BARS.forEach(b => {
-      if (opt.mul[b]) lines.push({ text: NAMES[b] + ' halved', good: false });
-    });
-    if (opt.coins) lines.push({ text: 'Coins ' + (opt.coins > 0 ? '+' : '') + opt.coins, good: opt.coins > 0 });
-    return lines.map(l => '<span class="delta ' + (l.good ? 'good' : 'bad') + '">' + l.text + '</span>').join('');
+    $('coin').classList.toggle('pulse', !!opt.coins);
+  }
+  function clearPulse(){
+    BARS.forEach(function(b){ $(b + 'Label').classList.remove('pulse', 'gold'); });
+    $('coin').classList.remove('pulse');
   }
 
   // Page 4 owns the ending. The board never prints it inline.
@@ -135,15 +163,19 @@
 
   function render(){
     const s = state;
-    BARS.forEach(b => {
-      $(b+'Fill').style.width = pct(s.bars[b]) + '%';
-      $(b+'Num').textContent = Math.round(s.bars[b]) + '%';
+    BARS.forEach(function(b){
+      $(b + 'Fill').style.width = pct(s.bars[b]) + '%';
+      $(b + 'Num').textContent = Math.round(s.bars[b]) + '%';
     });
     $('coin').textContent = s.coin + ' coins';
-    $('season').textContent = E.seasonOf(s).replace(/^./, c => c.toUpperCase());
+    $('season').textContent = E.seasonOf(s).replace(/^./, function(c){ return c.toUpperCase(); });
     const god = E.GODS[s.god];
     if (god) {
-      $('priesthood').textContent = 'You are the priest/priestess of ' + god.name + '.';
+      $('templeName').textContent = 'Temple of ' + god.name;
+      $('seal').src = 'img/' + god.id + '.jpg?v=2';
+      $('seal').alt = 'The temple of ' + god.name;
+      $('boon').textContent = 'Boon: ' + god.boon.name + ' (' + addLine(god.boon.add) + ')';
+      $('curse').textContent = 'Curse: ' + god.curse.name + ' (' + addLine(god.curse.add) + ')';
     }
     $('turn').textContent = ended ? 'Reign ended' : 'Draw ' + (s.draws + 1) + ' of ' + E.RUN;
     if (ended) {
@@ -157,10 +189,9 @@
     if (!card) return;
     $('cardId').textContent = card.id.toUpperCase() + (card.season ? ' · ' + card.season : '');
     $('cardText').textContent = card.text;
-    ['left','right'].forEach(side => {
+    ['left','right'].forEach(function(side){
       const opt = card[side];
       $(side + 'Choice').textContent = opt.t || (side === 'left' ? 'Refuse' : 'Accept');
-      $(side + 'Cost').innerHTML = consequence(opt);
       $(side).disabled = !E.affordable(state, opt);
     });
     $('left').disabled = !E.affordable(state, card.left);
@@ -169,6 +200,7 @@
     const el = $('card');
     el.className = 'card';
     el.style.transform = '';
+    clearPulse();
   }
 
   function act(side){
@@ -176,10 +208,12 @@
     busy = true;
     const card = deck[index];
     if (!card) return;
+    const opt = card[side];
+    pulseSide(opt);
     const res = E.play(state, card, side);
-    if (res.error) { $('log').textContent = res.error; return; }
+    if (res.error) { $('log').textContent = res.error; busy = false; return; }
     state = res.state;
-    $('log').textContent = (card[side].t || side) + ' → People ' + Math.round(state.bars.people) + '%, Food ' + Math.round(state.bars.food) + '%, Faith ' + Math.round(state.bars.faith) + '%, ' + state.coin + ' coins.';
+    $('log').textContent = (opt.t || side) + ' → People ' + Math.round(state.bars.people) + '%, Food ' + Math.round(state.bars.food) + '%, Faith ' + Math.round(state.bars.faith) + '%, ' + state.coin + ' coins.';
     const el = $('card');
     el.className = 'card ' + side;
     el.style.transform = '';
@@ -206,16 +240,19 @@
   }
 
   const card = $('card');
-  card.addEventListener('pointerdown', e => {
+  card.addEventListener('pointerdown', function(e){
     if (ended || busy || !deck[index]) return;
     dragging = { x: e.clientX, dx: 0 };
     card.classList.add('dragging');
     card.setPointerCapture(e.pointerId);
   });
-  card.addEventListener('pointermove', e => {
+  card.addEventListener('pointermove', function(e){
     if (!dragging) return;
     dragging.dx = e.clientX - dragging.x;
     card.style.transform = 'translateX(' + dragging.dx + 'px) rotate(' + (dragging.dx / 40) + 'deg)';
+    if (dragging.dx <= -40) pulseSide(deck[index] && deck[index].left || {});
+    else if (dragging.dx >= 40) pulseSide(deck[index] && deck[index].right || {});
+    else clearPulse();
   });
   function endDrag(){
     if (!dragging) return;
@@ -225,13 +262,22 @@
     if (dx <= -70 && !$('left').disabled) { act('left'); return; }
     if (dx >= 70 && !$('right').disabled) { act('right'); return; }
     card.style.transform = '';
+    clearPulse();
   }
   card.addEventListener('pointerup', endDrag);
   card.addEventListener('pointercancel', endDrag);
   card.addEventListener('pointerleave', endDrag);
 
-  $('left').addEventListener('click', () => act('left'));
-  $('right').addEventListener('click', () => act('right'));
+  // Hold or hover a side to see which measures it moves.
+  function bindPreview(side){
+    const el = $(side);
+    el.addEventListener('pointerenter', function(){ if (!ended && deck[index]) pulseSide(deck[index][side]); });
+    el.addEventListener('pointerdown', function(){ if (!ended && deck[index]) pulseSide(deck[index][side]); });
+    el.addEventListener('pointerleave', function(){ clearPulse(); });
+    el.addEventListener('click', function(){ act(side); });
+  }
+  bindPreview('left');
+  bindPreview('right');
 
   const wanted = new URLSearchParams(location.search).get('god');
   if (GOD_IDS.indexOf(wanted) >= 0) begin(wanted);

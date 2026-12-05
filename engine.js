@@ -16,18 +16,18 @@
   const GODS = {
     zeus: {
       id: 'zeus', name: 'Zeus', domain: 'Sky, oath, the city',
-      boon: { text: 'Start: People +10%', add: { people: 10 } },
-      curse: { text: 'Start: Faith -10%', add: { faith: -10 } }
+      boon: { name: 'King\'s favor', text: 'Start: People +10%', add: { people: 10 } },
+      curse: { name: 'Divine jealousy', text: 'Start: Faith -10%', add: { faith: -10 } }
     },
     poseidon: {
       id: 'poseidon', name: 'Poseidon', domain: 'Sea, horses, the deep',
-      boon: { text: 'Start: Food +10%', add: { food: 10 } },
-      curse: { text: 'Start: Coins -100', add: { coin: -100 } }
+      boon: { name: 'Tide\'s bounty', text: 'Start: Food +10%', add: { food: 10 } },
+      curse: { name: 'Salt tithe', text: 'Start: Coins -100', add: { coin: -100 } }
     },
     hades: {
       id: 'hades', name: 'Hades', domain: 'Underworld, wealth, the dead',
-      boon: { text: 'Start: Faith +10%', add: { faith: 10 } },
-      curse: { text: 'Start: People -10%', add: { people: -10 } }
+      boon: { name: 'Quiet kingdom', text: 'Start: Faith +10%', add: { faith: 10 } },
+      curse: { name: 'Grey harvest', text: 'Start: People -10%', add: { people: -10 } }
     }
   };
 
