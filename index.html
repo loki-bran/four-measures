@@ -1,0 +1,149 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Four Measures</title>
+<style>
+  :root { --bg:#10131a; --panel:#171b25; --ink:#e9e2d0; --gold:#d4a843; --red:#e06c5b; --green:#63b77d; --violet:#9a82d6; }
+  * { box-sizing:border-box; }
+  body { margin:0; min-height:100vh; background:radial-gradient(circle at 50% 0%, #222838 0%, var(--bg) 55%); color:var(--ink); font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; }
+  .wrap { max-width:980px; margin:0 auto; padding:24px; }
+  h1 { font-family: Georgia, serif; font-weight:500; letter-spacing:.04em; margin:0 0 4px; color:#f4dfad; font-size:clamp(28px,5vw,48px); }
+  .sub { color:#8f9bad; margin-bottom:22px; }
+  .board { background:linear-gradient(180deg,rgba(255,255,255,.035),rgba(255,255,255,.008)); border:1px solid #2d3547; border-radius:16px; padding:18px; box-shadow:0 18px 60px rgba(0,0,0,.35); }
+  .meters { display:grid; gap:12px; }
+  .meter { display:grid; grid-template-columns:80px 1fr 52px; align-items:center; gap:10px; }
+  .label { color:#aab4c4; font-size:12px; text-transform:uppercase; letter-spacing:.1em; }
+  .track { height:10px; border-radius:999px; background:#252c3a; overflow:hidden; }
+  .fill { height:100%; width:50%; transition:width .35s ease; border-radius:999px; }
+  .people .fill { background:linear-gradient(90deg,#b9771b,var(--gold)); }
+  .food .fill { background:linear-gradient(90deg,#2d6d4d,var(--green)); }
+  .faith .fill { background:linear-gradient(90deg,#5f4d9e,var(--violet)); }
+  .num { text-align:right; font-size:13px; color:#d8d2c2; }
+  .topline { display:flex; justify-content:space-between; gap:12px; align-items:center; margin-bottom:18px; flex-wrap:wrap; }
+  .coin { border:1px solid #604f2e; background:#211c14; color:#f4dfad; padding:8px 12px; border-radius:999px; font-size:13px; }
+  .godcard { margin-top:18px; border:1px solid #5e4a27; background:linear-gradient(180deg,#241f16,#171b25); border-radius:14px; padding:14px 16px; }
+  .godcard h2 { margin:0; font-family:Georgia,serif; color:#f4dfad; font-size:22px; font-weight:500; }
+  .godcard .domain { color:#9aa4b6; font-size:12px; margin:2px 0 10px; }
+  .godcard .rule { font-size:13px; line-height:1.5; color:#d8d2c2; }
+  .godcard .rule b { color:#f4dfad; font-weight:600; }
+  .card { margin-top:18px; background:#1e2431; border:1px solid #343e53; border-radius:14px; padding:18px; min-height:190px; }
+  .card h2 { margin:0 0 10px; font-size:18px; color:#f4dfad; font-weight:600; }
+  .card p { line-height:1.55; color:#cbd2df; margin:0 0 16px; }
+  .actions { display:grid; gap:10px; grid-template-columns:1fr 1fr; }
+  button { font:inherit; color:#16181d; background:var(--gold); border:0; border-radius:10px; padding:12px; cursor:pointer; transition:filter .2s; }
+  button:hover { filter:brightness(1.08); }
+  button.alt { background:#9fb0c9; }
+  button:disabled { opacity:.35; cursor:not-allowed; filter:none; }
+  .log { margin-top:18px; padding:14px; background:#121722; border:1px solid #263043; border-radius:10px; min-height:54px; font-size:13px; line-height:1.5; white-space:pre-wrap; color:#aeb8c9; }
+  .end { margin-top:18px; padding:16px; border:1px solid #5e4a27; background:#211c14; border-radius:12px; color:#f4dfad; }
+  .hidden { display:none; }
+  @media (max-width:560px){ .meter { grid-template-columns:64px 1fr 44px; } .actions { grid-template-columns:1fr; } .wrap{ padding:16px; } }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h1>Four Measures</h1>
+  <div class="sub">A priest's four measures against the dark.</div>
+  <div class="board">
+    <div class="topline">
+      <div class="coin" id="coin">500 coins</div>
+      <div class="coin" id="turn">Draw 1 of 8</div>
+    </div>
+    <div class="meters">
+      <div class="meter people"><div class="label">People</div><div class="track"><div class="fill" id="peopleFill"></div></div><div class="num" id="peopleNum">50%</div></div>
+      <div class="meter food"><div class="label">Food</div><div class="track"><div class="fill" id="foodFill"></div></div><div class="num" id="foodNum">50%</div></div>
+      <div class="meter faith"><div class="label">Faith</div><div class="track"><div class="fill" id="faithFill"></div></div><div class="num" id="faithNum">50%</div></div>
+    </div>
+    <div class="godcard" id="godcard">
+      <h2 id="godName">The god is not yet named.</h2>
+      <div class="domain" id="godDomain">Begin the reign and the god will draw you.</div>
+      <div class="rule"><b>Boon.</b> <span id="godBoon">—</span></div>
+      <div class="rule"><b>Curse.</b> <span id="godCurse">—</span></div>
+    </div>
+    <div class="card" id="card">
+      <h2 id="cardTitle">The deck is waiting.</h2>
+      <p id="cardText">Press Begin to deal the first measure.</p>
+      <div class="actions">
+        <button id="left" disabled>Left</button>
+        <button id="right" class="alt" disabled>Right</button>
+      </div>
+    </div>
+    <div class="log" id="log">No move yet.</div>
+    <div class="end hidden" id="end"></div>
+    <div class="actions" style="margin-top:14px; grid-template-columns:1fr;">
+      <button id="begin">Begin the reign</button>
+    </div>
+  </div>
+</div>
+<script src="deck.js"></script>
+<script src="engine.js"></script>
+<script>
+(function(){
+  const E = window.Engine;
+  const DECK = window.DECK;
+  const BARS = ['people','food','faith'];
+  let state, deck, index, ended = false;
+
+  function $(id){ return document.getElementById(id); }
+  function pct(v){ return Math.max(0, Math.min(100, v)); }
+  function render(){
+    const s = state;
+    BARS.forEach(b => {
+      $(b+'Fill').style.width = pct(s.bars[b]) + '%';
+      $(b+'Num').textContent = Math.round(s.bars[b]) + '%';
+    });
+    $('coin').textContent = s.coin + ' coins';
+    const god = E.GODS[s.god];
+    if (god) { $('godName').textContent = god.name; $('godDomain').textContent = god.domain; $('godBoon').textContent = god.boon.text; $('godCurse').textContent = god.curse.text; }
+    $('turn').textContent = ended ? 'Reign ended' : 'Draw ' + (s.draws + 1) + ' of ' + E.RUN;
+    if (ended) {
+      $('left').disabled = true; $('right').disabled = true;
+      const end = E.ending(state);
+      if (end) { $('end').classList.remove('hidden'); $('end').textContent = end.title + '\n' + end.body; }
+    }
+  }
+  function deal(){
+    const card = deck[index % deck.length];
+    $('cardTitle').textContent = card.id.toUpperCase() + ' · ' + card.text;
+    const opt = card.left;
+    $('cardText').textContent = (opt.t || 'Choose a side.') + (opt.fx ? ' · ' + JSON.stringify(opt.fx).replace(/[{}"']/g,'').replace(/,/g,' · ') : '') + (opt.coins ? ' · ' + opt.coins + ' coins' : '');
+    $('left').disabled = false; $('right').disabled = false;
+    $('left').textContent = card.left.t || 'Left';
+    $('right').textContent = card.right.t || 'Right';
+  }
+  function act(side){
+    if (ended) return;
+    const card = deck[index % deck.length];
+    const res = E.play(state, card, side);
+    if (res.error) { $('log').textContent = res.error; return; }
+    state = res.state;
+    index += 1;
+    $('log').textContent = (card[side].t || side) + ' → People ' + Math.round(state.bars.people) + '%, Food ' + Math.round(state.bars.food) + '%, Faith ' + Math.round(state.bars.faith) + '%, ' + state.coin + ' coins.';
+    if (state.over || state.draws >= E.RUN) {
+      ended = true;
+      render();
+      return;
+    }
+    render();
+    deal();
+  }
+  function begin(){
+    const ids = ['zeus','poseidon','hades'];
+    state = E.fresh(ids[Math.floor(Math.random()*ids.length)]);
+    deck = DECK.slice();
+    for (let i=deck.length-1;i>0;i--){ const j=Math.floor(Math.random()*(i+1)); [deck[i],deck[j]]=[deck[j],deck[i]]; }
+    index = 0; ended = false;
+    $('end').classList.add('hidden');
+    $('begin').textContent = 'Restart the reign';
+    render(); deal();
+  }
+  $('begin').addEventListener('click', begin);
+  if (location.search.includes('auto')) begin();
+  $('left').addEventListener('click', ()=>act('left'));
+  $('right').addEventListener('click', ()=>act('right'));
+})();
+</script>
+</body>
+</html>
