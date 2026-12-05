@@ -27,10 +27,7 @@
   .chip { border:1px solid #604f2e; background:#211c14; color:#f4dfad; padding:8px 12px; border-radius:999px; font-size:13px; }
   .chip.season { border-color:#2d4b3d; background:#141f19; color:#9fd8b6; }
   .godcard { margin-top:18px; border:1px solid #5e4a27; background:linear-gradient(180deg,#241f16,#171b25); border-radius:14px; padding:14px 16px; }
-  .godcard h2 { margin:0; font-family:Georgia,serif; color:#f4dfad; font-size:22px; font-weight:500; }
-  .godcard .domain { color:#9aa4b6; font-size:12px; margin:2px 0 10px; }
-  .godcard .rule { font-size:13px; line-height:1.5; color:#d8d2c2; }
-  .godcard .rule b { color:#f4dfad; font-weight:600; }
+  .priesthood { font-family:Georgia,serif; color:#f4dfad; font-size:clamp(17px,3.4vw,22px); line-height:1.3; }
   .scene { margin-top:18px; touch-action:pan-y; user-select:none; }
   .card { background:#1e2431; border:1px solid #343e53; border-radius:14px; padding:22px; min-height:210px; display:flex; flex-direction:column; justify-content:center; cursor:grab; }
   .card.dragging { cursor:grabbing; transition:none; }
@@ -41,16 +38,16 @@
   .hint { margin-top:10px; font-size:12px; color:#77839a; }
   .swipes { display:grid; grid-template-columns:1fr 1fr; gap:12px; margin-top:16px; }
   .swipe { background:none; border:0; padding:0; text-align:left; color:var(--ink); font:inherit; cursor:pointer; display:flex; flex-direction:column; gap:8px; }
-  .swipe .dir { font-size:12px; letter-spacing:.16em; text-transform:uppercase; color:#8f9bad; }
-  .swipe .choice { font-size:clamp(19px,3.4vw,26px); font-family:Georgia,serif; color:#f4dfad; line-height:1.2; }
+  .swipe .dir { font-size:clamp(19px,3.9vw,24px); letter-spacing:.12em; text-transform:uppercase; color:#f4dfad; font-weight:600; }
+  .swipe .choice { font-size:clamp(15px,2.9vw,17px); font-family:Georgia,serif; color:#cfd6e2; line-height:1.3; }
   .swipe.right-swipe { align-items:flex-end; text-align:right; }
-  .swipe .cost { font-size:13px; line-height:1.55; color:#aab4c4; min-height:20px; }
+  .swipe .cost { font-size:12px; line-height:1.6; color:#aab4c4; min-height:20px; }
+  .swipe .cost .delta { display:block; }
   .swipe .cost .bad { color:var(--red); }
   .swipe .cost .good { color:var(--green); }
   .swipe:hover .choice { color:#ffe9b8; }
   .swipe:disabled { opacity:.35; cursor:not-allowed; }
   .log { margin-top:18px; padding:14px; background:#121722; border:1px solid #263043; border-radius:10px; min-height:54px; font-size:13px; line-height:1.5; white-space:pre-wrap; color:#aeb8c9; }
-  .end { margin-top:18px; padding:16px; border:1px solid #5e4a27; background:#211c14; border-radius:12px; color:#f4dfad; white-space:pre-wrap; line-height:1.5; }
   .hidden { display:none; }
   .btn { font:inherit; color:#16181d; background:var(--gold); border:0; border-radius:10px; padding:12px 16px; cursor:pointer; }
   .btn:hover { filter:brightness(1.08); }
@@ -60,8 +57,7 @@
 <body>
 <div class="wrap">
   <div class="mast">
-    <h1 id="title">Temple of</h1>
-    <a class="back" href="gods.html">&#8592; Choose another god</a>
+    <h1>Temple of</h1>
   </div>
 
   <div class="board" id="board">
@@ -76,9 +72,7 @@
       <div class="meter faith"><div class="label">Faith</div><div class="track"><div class="fill" id="faithFill"></div></div><div class="num" id="faithNum">50%</div></div>
     </div>
     <div class="godcard" id="godcard">
-      <h2 id="godName">The god is not yet named.</h2>
-      <div class="domain" id="godDomain"></div>
-      <div class="rule" id="godPriest"></div>
+      <div class="priesthood" id="priesthood">You are the priest/priestess of &#8212;.</div>
     </div>
     <div class="scene" id="scene">
       <div class="card" id="card">
@@ -100,11 +94,10 @@
       </button>
     </div>
     <div class="log" id="log">No move yet.</div>
-    <div class="end hidden" id="end"></div>
   </div>
 </div>
-<script src="deck.js?v=9"></script>
-<script src="engine.js?v=9"></script>
+<script src="deck.js?v=10"></script>
+<script src="engine.js?v=11"></script>
 <script>
 (function(){
   const E = window.Engine;
@@ -117,13 +110,27 @@
   function pct(v){ return Math.max(0, Math.min(100, v)); }
   function fmt(n){ return (n > 0 ? '+' : '') + n + '%'; }
 
+  // One delta per line, and each line is a shade smaller than the choice text.
   function consequence(opt){
-    const parts = [];
+    const lines = [];
     const fx = opt.fx || {};
-    BARS.forEach(b => { if (fx[b]) parts.push(NAMES[b] + ' ' + fmt(fx[b])); });
-    if (opt.mul) BARS.forEach(b => { if (opt.mul[b]) parts.push(NAMES[b] + ' halved'); });
-    if (opt.coins) parts.push('Coins ' + (opt.coins > 0 ? '+' : '') + opt.coins);
-    return parts.join(' · ');
+    BARS.forEach(b => {
+      if (fx[b]) lines.push({ text: NAMES[b] + ' ' + fmt(fx[b]), good: fx[b] > 0 });
+    });
+    if (opt.mul) BARS.forEach(b => {
+      if (opt.mul[b]) lines.push({ text: NAMES[b] + ' halved', good: false });
+    });
+    if (opt.coins) lines.push({ text: 'Coins ' + (opt.coins > 0 ? '+' : '') + opt.coins, good: opt.coins > 0 });
+    return lines.map(l => '<span class="delta ' + (l.good ? 'good' : 'bad') + '">' + l.text + '</span>').join('');
+  }
+
+  // Page 4 owns the ending. The board never prints it inline.
+  function endNow(){
+    const end = E.ending(state) || { title: 'The reign ends.', body: '' };
+    try {
+      sessionStorage.setItem('fm_ending', JSON.stringify({ title: end.title, body: end.body, god: state.god }));
+    } catch (e) {}
+    location.href = 'ending.html';
   }
 
   function render(){
@@ -136,16 +143,12 @@
     $('season').textContent = E.seasonOf(s).replace(/^./, c => c.toUpperCase());
     const god = E.GODS[s.god];
     if (god) {
-      $('godName').textContent = god.name;
-      $('godDomain').textContent = god.domain;
-      $('godPriest').textContent = 'You are the priest/priestess of ' + god.name + '.';
+      $('priesthood').textContent = 'You are the priest/priestess of ' + god.name + '.';
     }
     $('turn').textContent = ended ? 'Reign ended' : 'Draw ' + (s.draws + 1) + ' of ' + E.RUN;
     if (ended) {
       $('left').disabled = true; $('right').disabled = true;
       $('hint').classList.add('hidden');
-      const end = E.ending(state);
-      if (end) { $('end').classList.remove('hidden'); $('end').textContent = end.title + '\n' + end.body; }
     }
   }
 
@@ -157,7 +160,7 @@
     ['left','right'].forEach(side => {
       const opt = card[side];
       $(side + 'Choice').textContent = opt.t || (side === 'left' ? 'Refuse' : 'Accept');
-      $(side + 'Cost').textContent = consequence(opt);
+      $(side + 'Cost').innerHTML = consequence(opt);
       $(side).disabled = !E.affordable(state, opt);
     });
     $('left').disabled = !E.affordable(state, card.left);
@@ -186,6 +189,7 @@
       if (state.over || state.draws >= E.RUN) {
         ended = true;
         render();
+        endNow();
         return;
       }
       render();
@@ -198,8 +202,6 @@
     state = E.fresh(godId);
     deck = E.buildDeck(DECK);
     index = 0; ended = false;
-    $('end').classList.add('hidden');
-    $('title').textContent = 'Temple of ' + E.GODS[state.god].name;
     render(); deal();
   }
 

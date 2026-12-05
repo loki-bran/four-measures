@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Temple of — Choose your God</title>
+<title>Temple of — Meet your God</title>
 <style>
   :root { --bg:#10131a; --ink:#e9e2d0; --gold:#d4a843; }
   * { box-sizing:border-box; }
@@ -14,101 +14,94 @@
   .sub { color:#8f9bad; font-size:12px; }
   .back { color:#8f9bad; text-decoration:none; font-size:12px; letter-spacing:.08em; }
   .back:hover { color:#f4dfad; }
-  /* The whole Hermes row, resized to fit. No card-by-card cropping. */
-  .gallery { border:1px solid #2d3547; border-radius:14px; overflow:hidden; background:#0b0f16; }
-  .gallery img { display:block; width:100%; height:auto; max-height:30vh; object-fit:contain; object-position:center; opacity:.88; }
-  .cast { margin:8px 0 12px; color:#77839a; font-size:11px; letter-spacing:.04em; text-align:center; }
-  .reel {
-    display:flex; align-items:center; justify-content:center;
-    height:32vh; min-height:220px; max-height:340px;
-    border:1px solid #2d3547; border-radius:16px;
-    background:radial-gradient(circle at 50% 10%, #222838 0%, #0d1219 70%);
-    box-shadow: inset 0 0 90px rgba(0,0,0,.65), 0 18px 60px rgba(0,0,0,.35);
-  }
-  .draw { text-align:center; padding:20px; }
-  .gname { font-family:Georgia, serif; font-size:clamp(40px,10vw,68px); color:#f4dfad; line-height:1.05; text-shadow:0 6px 34px rgba(0,0,0,.9); }
-  .gname.pop { animation:pop .12s ease-out; }
-  @keyframes pop { from { transform:scale(.94); opacity:.55; } to { transform:scale(1); opacity:1; } }
-  .gdom { margin-top:10px; color:#9fb0c4; font-size:11px; letter-spacing:.18em; text-transform:uppercase; text-shadow:0 2px 12px rgba(0,0,0,.9); }
-  .chooserHint { margin-top:12px; text-align:center; font-size:12px; color:#77839a; }
-  .reveal { margin-top:14px; text-align:center; }
-  .banner { display:inline-block; max-width:92%; padding:12px 20px; border:1px solid #604f2e; border-radius:10px; background:#211c14; color:#f4dfad; font-family:Georgia,serif; font-size:clamp(17px,3.6vw,22px); }
+
+  /* The card row is the carousel: one photo per god, the names live on the art. */
+  .row { display:flex; align-items:center; justify-content:center; gap:clamp(8px,2.2vw,20px); padding:26px 4px 8px; }
+  .slot { flex:0 1 clamp(86px,25vw,220px); opacity:.5; filter:saturate(.75); transition:opacity .12s ease, transform .18s ease, filter .18s ease; }
+  .slot img { display:block; width:100%; height:auto; border-radius:10px; border:1px solid rgba(212,168,67,.28); }
+  .slot.lit { opacity:.85; filter:saturate(1); }
+  .slot.won { opacity:1; filter:saturate(1.08); transform:translateY(-8px) scale(1.07); }
+  .slot.won img { border-color:#d4a843; box-shadow:0 0 0 1px rgba(212,168,67,.55), 0 0 34px rgba(212,168,67,.35), 0 18px 48px rgba(0,0,0,.5); }
+
+  .ordain { margin:18px auto 0; text-align:center; font-family:Georgia, serif; color:#f4dfad; line-height:1.12; font-size:clamp(27px,6.4vw,56px); letter-spacing:.01em; }
+  .ordain .who { display:block; margin-top:4px; color:var(--gold); font-size:1.28em; letter-spacing:.04em; }
+  .ordain.pending .who { opacity:.25; }
+  .startbar { text-align:center; margin-top:24px; }
   .btn { font:inherit; color:#16181d; background:var(--gold); border:0; border-radius:10px; padding:12px 16px; cursor:pointer; }
   .btn:hover { filter:brightness(1.08); }
-  .btn.big { margin-top:16px; font-size:15px; padding:15px 24px; letter-spacing:.1em; text-transform:uppercase; }
+  .btn.big { font-size:15px; padding:15px 26px; letter-spacing:.12em; text-transform:uppercase; }
   .hidden { display:none; }
-  @media (max-width:560px){ .wrap{ padding:14px; } .gallery img{ max-height:26vh; } .reel{ height:28vh; min-height:200px; } }
+  @media (max-width:560px){ .wrap{ padding:14px; } .row{ padding-top:18px; } }
 </style>
 </head>
 <body>
 <div class="wrap">
   <div class="mast">
     <h1>Temple of</h1>
-    <div class="sub">Choose your God</div>
+    <div class="sub">Meet your God</div>
     <a class="back" href="index.html">&#8592; Temple steps</a>
   </div>
 
   <section id="chooser">
-    <div class="gallery"><img src="img/gods-poster.jpg?v=12" alt="The gods of the temple: Zeus, Poseidon, Hades, Aphrodite and Apollo."></div>
-    <div class="cast">Three gods answer today: Zeus, Poseidon, Hades. Aphrodite and Apollo join later.</div>
-
-    <div class="reel" id="reel">
-      <div class="draw">
-        <div class="gname" id="gname">Zeus</div>
-        <div class="gdom" id="gdom">Sky, oath, the city</div>
-      </div>
+    <div class="row" id="row">
+      <div class="slot" data-god="zeus"><img src="img/zeus.jpg?v=1" alt="Zeus, King of the Gods"></div>
+      <div class="slot" data-god="poseidon"><img src="img/poseidon.jpg?v=1" alt="Poseidon, God of the Sea"></div>
+      <div class="slot" data-god="hades"><img src="img/hades.jpg?v=1" alt="Hades, Lord of the Underworld"></div>
     </div>
-    <div class="chooserHint" id="chooserHint">The god is drawing near.</div>
 
-    <div class="reveal hidden" id="reveal">
-      <div class="banner" id="banner">You are the priest/priestess of &#8212;.</div>
-      <button class="btn big" id="start">Start the reign</button>
+    <div class="ordain pending" id="ordain">You are the<br>priest/priestess of<span class="who" id="who">&#8212;</span></div>
+
+    <div class="startbar">
+      <button class="btn big hidden" id="start">Start the reign</button>
     </div>
   </section>
 </div>
-<script src="engine.js?v=10"></script>
+<script src="engine.js?v=11"></script>
 <script>
 (function(){
   const E = window.Engine;
   const GOD_IDS = ['zeus','poseidon','hades'];
-  let spinning = false;
+  const slots = Array.prototype.slice.call(document.querySelectorAll('.slot'));
+  let spinning = true;
 
   function $(id){ return document.getElementById(id); }
   function pickGod(){ return GOD_IDS[Math.floor(Math.random()*GOD_IDS.length)]; }
-  function setGod(id){
-    $('gname').textContent = E.GODS[id].name;
-    $('gdom').textContent = E.GODS[id].domain;
-    $('gname').classList.remove('pop');
-    void $('gname').offsetWidth;
-    $('gname').classList.add('pop');
+  function lit(id){
+    slots.forEach(function(s){ s.classList.toggle('lit', s.getAttribute('data-god') === id); });
   }
 
-  function spin(){
-    if (spinning) return;
-    spinning = true;
-    const forced = new URLSearchParams(location.search).get('god');
-    const target = GOD_IDS.indexOf(forced) >= 0 ? forced : pickGod();
-    $('reveal').classList.add('hidden');
-    $('chooserHint').textContent = 'The god is drawing near.';
+  const forced = new URLSearchParams(location.search).get('god');
+  const target = GOD_IDS.indexOf(forced) >= 0 ? forced : pickGod();
 
-    let i = 0;
-    const timer = setInterval(function(){
-      setGod(GOD_IDS[i % GOD_IDS.length]);
-      i += 1;
-    }, 90);
+  document.querySelectorAll('.slot img').forEach(function(img){
+    img.addEventListener('error', function(){
+      img.alt = img.alt + ' (image missing)';
+      img.style.background = '#1e2431';
+      img.style.minHeight = '120px';
+    });
+  });
 
-    setTimeout(function(){
-      clearInterval(timer);
-      setGod(target);
-      spinning = false;
-      $('chooserHint').textContent = 'The god has drawn you.';
-      $('banner').textContent = 'You are the priest/priestess of ' + E.GODS[target].name + '.';
-      $('reveal').classList.remove('hidden');
-      $('start').onclick = function(){ location.href = 'game.html?god=' + target; };
-    }, 2200);
-  }
+  let i = 0;
+  const timer = setInterval(function(){
+    lit(GOD_IDS[i % GOD_IDS.length]);
+    i += 1;
+  }, 100);
 
-  spin();
+  setTimeout(function(){
+    clearInterval(timer);
+    spinning = false;
+    slots.forEach(function(s){
+      s.classList.remove('lit');
+      s.classList.toggle('won', s.getAttribute('data-god') === target);
+    });
+    $('who').textContent = E.GODS[target].name;
+    $('ordain').classList.remove('pending');
+    $('start').classList.remove('hidden');
+    $('start').onclick = function(){ location.href = 'game.html?god=' + target; };
+  }, 1700);
+
+  // Guard a double tap on Start while the next page loads.
+  window.addEventListener('pageshow', function(){ spinning = false; });
 })();
 </script>
 </body>
