@@ -11,12 +11,16 @@
   .wrap { max-width:980px; margin:0 auto; padding:20px; }
   .board { background:linear-gradient(180deg,rgba(255,255,255,.035),rgba(255,255,255,.008)); border:1px solid #2d3547; border-radius:16px; padding:18px; box-shadow:0 18px 60px rgba(0,0,0,.35); }
 
-  .templehead { display:flex; align-items:flex-start; gap:14px; margin-bottom:18px; flex-wrap:wrap; }
-  .templehead .seal { width:76px; height:76px; border-radius:10px; border:1px solid rgba(212,168,67,.45); object-fit:cover; }
-  .templehead h1 { font-family:Georgia, serif; font-weight:500; letter-spacing:.05em; margin:0 0 4px; color:#f4dfad; font-size:clamp(22px,4.6vw,32px); }
+  /* Ella's sketch, 12-05: the title across the top, the framed portrait under
+     it with Boon and Curse stacked to its right, a rule under the lot. */
+  .templehead { margin-bottom:18px; }
+  .templehead h1 { font-family:Georgia, serif; font-weight:500; letter-spacing:.05em; margin:0 0 12px; color:#f4dfad; font-size:clamp(22px,4.6vw,32px); text-align:center; }
+  .templebody { display:flex; align-items:center; gap:14px; }
+  .templehead .seal { width:76px; height:76px; flex:0 0 auto; border-radius:10px; border:1px solid rgba(212,168,67,.45); object-fit:cover; }
   .templehead .deityfx { font-size:13px; line-height:1.6; color:#b9c2d2; }
   .templehead .deityfx .boon { color:#9fd8b6; }
   .templehead .deityfx .curse { color:#e8a89e; }
+  .templehead .rule { height:1px; margin-top:14px; background:linear-gradient(90deg, rgba(212,168,67,0), rgba(212,168,67,.45), rgba(212,168,67,0)); }
 
   .topline { display:flex; justify-content:space-between; gap:12px; align-items:center; margin-bottom:14px; flex-wrap:wrap; }
   .chip { border:1px solid #604f2e; background:#211c14; color:#f4dfad; padding:8px 12px; border-radius:999px; font-size:13px; }
@@ -34,11 +38,9 @@
   .faith .fill { background:linear-gradient(90deg,#5f4d9e,var(--violet)); }
   .num { text-align:right; font-size:13px; color:#d8d2c2; }
 
-  /* The name on the meter pulses when a swipe would move it; gold when the loss is great. */
-  .label.pulse { animation:labelPulse .5s ease-in-out infinite; color:#f4dfad; }
-  .meter.people .label.pulse { text-shadow:0 0 12px rgba(212,168,67,.8); }
-  .meter.food .label.pulse { text-shadow:0 0 12px rgba(99,183,125,.8); }
-  .meter.faith .label.pulse { text-shadow:0 0 12px rgba(154,130,214,.85); }
+  /* The name on the meter pulses when a swipe would move it: white for an
+     ordinary change, gold when the bar moves 40 points or more. Xenia, 12-05. */
+  .label.pulse { animation:labelPulse .5s ease-in-out infinite; color:#f4dfad; text-shadow:0 0 10px rgba(255,255,255,.65); }
   .label.pulse.gold { color:#ffd76a; text-shadow:0 0 14px rgba(255,205,90,.95); }
   @keyframes labelPulse { 0%,100%{ opacity:1; transform:scale(1); } 50%{ opacity:.45; transform:scale(1.07); } }
 
@@ -66,14 +68,15 @@
 <div class="wrap">
   <div class="board" id="board">
     <div class="templehead">
-      <img class="seal" id="seal" src="img/zeus.jpg?v=2" alt="The temple's god">
-      <div>
-        <h1 id="templeName">Temple of —</h1>
+      <h1 id="templeName">Temple of —</h1>
+      <div class="templebody">
+        <img class="seal" id="seal" src="img/zeus.jpg?v=2" alt="The temple's god">
         <div class="deityfx">
           <div class="boon" id="boon">Boon: —</div>
           <div class="curse" id="curse">Curse: —</div>
         </div>
       </div>
+      <div class="rule"></div>
     </div>
 
     <div class="topline">
@@ -131,19 +134,27 @@
     return bits.join(', ');
   }
 
-  // No numbers on the swipe: the meter names pulse instead. The pulse is gold
-  // only when the loss is great, and a halving always counts as great.
+  // No numbers on the swipe: the meter names pulse instead. White for an
+  // ordinary change, gold when the bar itself moves 40 points or more. The
+  // size is the real movement of the bar, so a halving counts by what it
+  // actually takes off, not by the card's "-50%". Xenia, 12-05.
+  function wouldMove(opt){
+    const next = E.clone(state);
+    const d = E.rawDeltas(opt);
+    BARS.forEach(function(b){ if (d[b]) next.bars[b] += d[b]; });
+    E.applyMul(next.bars, opt.mul);
+    return next.bars;
+  }
   function pulseSide(opt){
-    const fx = opt.fx || {};
+    if (!opt || !state) return;
+    const moved = wouldMove(opt);
     BARS.forEach(function(b){
       const el = $(b + 'Label');
       el.classList.remove('pulse', 'gold');
-      const loss = fx[b] ? -fx[b] : 0;
-      const halved = opt.mul && opt.mul[b];
-      if (loss > 0 || halved) {
-        el.classList.add('pulse');
-        if (halved || loss >= 40) el.classList.add('gold');
-      }
+      const diff = Math.round(moved[b] - state.bars[b]);
+      if (diff === 0) return;
+      el.classList.add('pulse');
+      if (Math.abs(diff) >= 40) el.classList.add('gold');
     });
     $('coin').classList.toggle('pulse', !!opt.coins);
   }
