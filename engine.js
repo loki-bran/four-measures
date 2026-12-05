@@ -8,6 +8,14 @@
   const START = 50;
   const COIN0 = 500;
   const RUN = 8;
+
+  // The deck is written in points: one point is a stored 20.
+  // v3 paid 20% per point, so a stored 40 moved 40% and two good draws filled a
+  // bar from 50. Xenia, 2026-12-06: one point is 5% (2 points = 10%), so the
+  // stored 40 moves 10 and the biggest card (50) moves 12.5. Her number, not a
+  // judgement call: it is the one constant to change for a different scale.
+  const CARD_SCALE = 0.25;   // percentage points per stored unit (20 stored = 1 point = 5%)
+  const BIG_HIT = 50 * CARD_SCALE; // the deck's largest single meter swing at this scale
   const SEASONS = ['spring', 'summer', 'autumn', 'winter'];
   const SEASON_DRAWS = 2; // each season lasts two draws; 8 draws = one full year
 
@@ -72,10 +80,11 @@
   }
 
   function rawDeltas(opt) {
+    const k = CARD_SCALE;
     return {
-      people: opt.fx && opt.fx.people ? opt.fx.people : 0,
-      food: opt.fx && opt.fx.food ? opt.fx.food : 0,
-      faith: opt.fx && opt.fx.faith ? opt.fx.faith : 0,
+      people: opt.fx && opt.fx.people ? opt.fx.people * k : 0,
+      food: opt.fx && opt.fx.food ? opt.fx.food * k : 0,
+      faith: opt.fx && opt.fx.faith ? opt.fx.faith * k : 0,
       coin: opt.coins || 0,
       mul: opt.mul || {}
     };
@@ -186,6 +195,7 @@
 
   return {
     BARS: BARS, START: START, COIN0: COIN0, RUN: RUN, GODS: GODS,
+    CARD_SCALE: CARD_SCALE, BIG_HIT: BIG_HIT,
     fresh: fresh, clone: clone, affordable: affordable, rawDeltas: rawDeltas, applyMul: applyMul,
     dead: dead, play: play, ending: ending, ENDINGS: ENDINGS,
     SEASONS: SEASONS, SEASON_DRAWS: SEASON_DRAWS, seasonOf: seasonOf, buildDeck: buildDeck
