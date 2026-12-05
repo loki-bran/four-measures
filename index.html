@@ -110,7 +110,7 @@
   const DECK = window.DECK;
   const BARS = ['people','food','faith'];
   const NAMES = { people:'People', food:'Food', faith:'Faith' };
-  let state, deck, index, ended = false, dragging = null;
+  let state, deck, index, ended = false, dragging = null, busy = false;
 
   function $(id){ return document.getElementById(id); }
   function pct(v){ return Math.max(0, Math.min(100, v)); }
@@ -163,7 +163,8 @@
   }
 
   function act(side){
-    if (ended) return;
+    if (ended || busy) return;
+    busy = true;
     const card = deck[index];
     if (!card) return;
     const res = E.play(state, card, side);
@@ -175,6 +176,7 @@
     el.style.transform = '';
     index += 1;
     setTimeout(function(){
+      busy = false;
       if (state.over || state.draws >= E.RUN) {
         ended = true;
         render();
@@ -198,7 +200,7 @@
   // swipe: drag the card, release past the threshold
   const card = $('card');
   card.addEventListener('pointerdown', e => {
-    if (ended || !deck[index]) return;
+    if (ended || busy || !deck[index]) return;
     dragging = { x: e.clientX, dx: 0 };
     card.classList.add('dragging');
     card.setPointerCapture(e.pointerId);
