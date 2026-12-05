@@ -1,0 +1,240 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Temple of — The reign</title>
+<style>
+  :root { --bg:#10131a; --panel:#171b25; --ink:#e9e2d0; --gold:#d4a843; --red:#e06c5b; --green:#63b77d; --violet:#9a82d6; }
+  * { box-sizing:border-box; }
+  body { margin:0; min-height:100vh; background:radial-gradient(circle at 50% 0%, #222838 0%, var(--bg) 55%); color:var(--ink); font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; }
+  .wrap { max-width:980px; margin:0 auto; padding:20px; }
+  .mast { display:flex; align-items:baseline; justify-content:space-between; gap:14px; margin-bottom:14px; flex-wrap:wrap; }
+  h1 { font-family: Georgia, serif; font-weight:500; letter-spacing:.04em; margin:0; color:#f4dfad; font-size:clamp(22px,4.6vw,34px); }
+  .back { color:#8f9bad; text-decoration:none; font-size:12px; letter-spacing:.08em; }
+  .back:hover { color:#f4dfad; }
+  .board { background:linear-gradient(180deg,rgba(255,255,255,.035),rgba(255,255,255,.008)); border:1px solid #2d3547; border-radius:16px; padding:18px; box-shadow:0 18px 60px rgba(0,0,0,.35); }
+  .meters { display:grid; gap:12px; }
+  .meter { display:grid; grid-template-columns:80px 1fr 52px; align-items:center; gap:10px; }
+  .label { color:#aab4c4; font-size:12px; text-transform:uppercase; letter-spacing:.1em; }
+  .track { height:10px; border-radius:999px; background:#252c3a; overflow:hidden; }
+  .fill { height:100%; width:50%; transition:width .35s ease; border-radius:999px; }
+  .people .fill { background:linear-gradient(90deg,#b9771b,var(--gold)); }
+  .food .fill { background:linear-gradient(90deg,#2d6d4d,var(--green)); }
+  .faith .fill { background:linear-gradient(90deg,#5f4d9e,var(--violet)); }
+  .num { text-align:right; font-size:13px; color:#d8d2c2; }
+  .topline { display:flex; justify-content:space-between; gap:12px; align-items:center; margin-bottom:18px; flex-wrap:wrap; }
+  .chip { border:1px solid #604f2e; background:#211c14; color:#f4dfad; padding:8px 12px; border-radius:999px; font-size:13px; }
+  .chip.season { border-color:#2d4b3d; background:#141f19; color:#9fd8b6; }
+  .godcard { margin-top:18px; border:1px solid #5e4a27; background:linear-gradient(180deg,#241f16,#171b25); border-radius:14px; padding:14px 16px; }
+  .godcard h2 { margin:0; font-family:Georgia,serif; color:#f4dfad; font-size:22px; font-weight:500; }
+  .godcard .domain { color:#9aa4b6; font-size:12px; margin:2px 0 10px; }
+  .godcard .rule { font-size:13px; line-height:1.5; color:#d8d2c2; }
+  .godcard .rule b { color:#f4dfad; font-weight:600; }
+  .scene { margin-top:18px; touch-action:pan-y; user-select:none; }
+  .card { background:#1e2431; border:1px solid #343e53; border-radius:14px; padding:22px; min-height:210px; display:flex; flex-direction:column; justify-content:center; cursor:grab; }
+  .card.dragging { cursor:grabbing; transition:none; }
+  .card.left { transform:translateX(-90px) rotate(-4deg); opacity:0; transition:transform .22s ease, opacity .22s ease; }
+  .card.right { transform:translateX(90px) rotate(4deg); opacity:0; transition:transform .22s ease, opacity .22s ease; }
+  .card h2 { margin:0 0 6px; font-size:12px; letter-spacing:.16em; text-transform:uppercase; color:#8f9bad; font-weight:600; }
+  .card p { margin:0; font-size:clamp(20px,4vw,30px); line-height:1.3; color:#f4dfad; font-family:Georgia,serif; }
+  .hint { margin-top:10px; font-size:12px; color:#77839a; }
+  .swipes { display:grid; grid-template-columns:1fr 1fr; gap:12px; margin-top:16px; }
+  .swipe { background:none; border:0; padding:0; text-align:left; color:var(--ink); font:inherit; cursor:pointer; display:flex; flex-direction:column; gap:8px; }
+  .swipe .dir { font-size:12px; letter-spacing:.16em; text-transform:uppercase; color:#8f9bad; }
+  .swipe .choice { font-size:clamp(19px,3.4vw,26px); font-family:Georgia,serif; color:#f4dfad; line-height:1.2; }
+  .swipe.right-swipe { align-items:flex-end; text-align:right; }
+  .swipe .cost { font-size:13px; line-height:1.55; color:#aab4c4; min-height:20px; }
+  .swipe .cost .bad { color:var(--red); }
+  .swipe .cost .good { color:var(--green); }
+  .swipe:hover .choice { color:#ffe9b8; }
+  .swipe:disabled { opacity:.35; cursor:not-allowed; }
+  .log { margin-top:18px; padding:14px; background:#121722; border:1px solid #263043; border-radius:10px; min-height:54px; font-size:13px; line-height:1.5; white-space:pre-wrap; color:#aeb8c9; }
+  .end { margin-top:18px; padding:16px; border:1px solid #5e4a27; background:#211c14; border-radius:12px; color:#f4dfad; white-space:pre-wrap; line-height:1.5; }
+  .hidden { display:none; }
+  .btn { font:inherit; color:#16181d; background:var(--gold); border:0; border-radius:10px; padding:12px 16px; cursor:pointer; }
+  .btn:hover { filter:brightness(1.08); }
+  @media (max-width:560px){ .meter { grid-template-columns:64px 1fr 44px; } .wrap{ padding:14px; } }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="mast">
+    <h1 id="title">Temple of</h1>
+    <a class="back" href="gods.html">&#8592; Choose another god</a>
+  </div>
+
+  <div class="board" id="board">
+    <div class="topline">
+      <div class="chip" id="coin">500 coins</div>
+      <div class="chip season" id="season">Spring</div>
+      <div class="chip" id="turn">Draw 1 of 8</div>
+    </div>
+    <div class="meters">
+      <div class="meter people"><div class="label">People</div><div class="track"><div class="fill" id="peopleFill"></div></div><div class="num" id="peopleNum">50%</div></div>
+      <div class="meter food"><div class="label">Food</div><div class="track"><div class="fill" id="foodFill"></div></div><div class="num" id="foodNum">50%</div></div>
+      <div class="meter faith"><div class="label">Faith</div><div class="track"><div class="fill" id="faithFill"></div></div><div class="num" id="faithNum">50%</div></div>
+    </div>
+    <div class="godcard" id="godcard">
+      <h2 id="godName">The god is not yet named.</h2>
+      <div class="domain" id="godDomain"></div>
+      <div class="rule" id="godPriest"></div>
+    </div>
+    <div class="scene" id="scene">
+      <div class="card" id="card">
+        <h2 id="cardId">Card</h2>
+        <p id="cardText">The first measure.</p>
+        <div class="hint" id="hint">Drag the card left or right, or tap a side below.</div>
+      </div>
+    </div>
+    <div class="swipes">
+      <button class="swipe" id="left" disabled>
+        <span class="dir">Swipe left</span>
+        <span class="choice" id="leftChoice">Left</span>
+        <span class="cost" id="leftCost"></span>
+      </button>
+      <button class="swipe right-swipe" id="right" disabled>
+        <span class="dir">Swipe right</span>
+        <span class="choice" id="rightChoice">Right</span>
+        <span class="cost" id="rightCost"></span>
+      </button>
+    </div>
+    <div class="log" id="log">No move yet.</div>
+    <div class="end hidden" id="end"></div>
+  </div>
+</div>
+<script src="deck.js?v=9"></script>
+<script src="engine.js?v=9"></script>
+<script>
+(function(){
+  const E = window.Engine;
+  const DECK = window.DECK;
+  const BARS = ['people','food','faith'];
+  const NAMES = { people:'People', food:'Food', faith:'Faith' };
+  let state, deck, index, ended = false, dragging = null, busy = false;
+
+  function $(id){ return document.getElementById(id); }
+  function pct(v){ return Math.max(0, Math.min(100, v)); }
+  function fmt(n){ return (n > 0 ? '+' : '') + n + '%'; }
+
+  function consequence(opt){
+    const parts = [];
+    const fx = opt.fx || {};
+    BARS.forEach(b => { if (fx[b]) parts.push(NAMES[b] + ' ' + fmt(fx[b])); });
+    if (opt.mul) BARS.forEach(b => { if (opt.mul[b]) parts.push(NAMES[b] + ' halved'); });
+    if (opt.coins) parts.push('Coins ' + (opt.coins > 0 ? '+' : '') + opt.coins);
+    return parts.join(' · ');
+  }
+
+  function render(){
+    const s = state;
+    BARS.forEach(b => {
+      $(b+'Fill').style.width = pct(s.bars[b]) + '%';
+      $(b+'Num').textContent = Math.round(s.bars[b]) + '%';
+    });
+    $('coin').textContent = s.coin + ' coins';
+    $('season').textContent = E.seasonOf(s).replace(/^./, c => c.toUpperCase());
+    const god = E.GODS[s.god];
+    if (god) {
+      $('godName').textContent = god.name;
+      $('godDomain').textContent = god.domain;
+      $('godPriest').textContent = 'You are the priest/priestess of ' + god.name + '.';
+    }
+    $('turn').textContent = ended ? 'Reign ended' : 'Draw ' + (s.draws + 1) + ' of ' + E.RUN;
+    if (ended) {
+      $('left').disabled = true; $('right').disabled = true;
+      $('hint').classList.add('hidden');
+      const end = E.ending(state);
+      if (end) { $('end').classList.remove('hidden'); $('end').textContent = end.title + '\n' + end.body; }
+    }
+  }
+
+  function deal(){
+    const card = deck[index];
+    if (!card) return;
+    $('cardId').textContent = card.id.toUpperCase() + (card.season ? ' · ' + card.season : '');
+    $('cardText').textContent = card.text;
+    ['left','right'].forEach(side => {
+      const opt = card[side];
+      $(side + 'Choice').textContent = opt.t || (side === 'left' ? 'Refuse' : 'Accept');
+      $(side + 'Cost').textContent = consequence(opt);
+      $(side).disabled = !E.affordable(state, opt);
+    });
+    $('left').disabled = !E.affordable(state, card.left);
+    $('right').disabled = !E.affordable(state, card.right);
+    $('hint').classList.remove('hidden');
+    const el = $('card');
+    el.className = 'card';
+    el.style.transform = '';
+  }
+
+  function act(side){
+    if (ended || busy) return;
+    busy = true;
+    const card = deck[index];
+    if (!card) return;
+    const res = E.play(state, card, side);
+    if (res.error) { $('log').textContent = res.error; return; }
+    state = res.state;
+    $('log').textContent = (card[side].t || side) + ' → People ' + Math.round(state.bars.people) + '%, Food ' + Math.round(state.bars.food) + '%, Faith ' + Math.round(state.bars.faith) + '%, ' + state.coin + ' coins.';
+    const el = $('card');
+    el.className = 'card ' + side;
+    el.style.transform = '';
+    index += 1;
+    setTimeout(function(){
+      busy = false;
+      if (state.over || state.draws >= E.RUN) {
+        ended = true;
+        render();
+        return;
+      }
+      render();
+      deal();
+    }, 200);
+  }
+
+  const GOD_IDS = ['zeus','poseidon','hades'];
+  function begin(godId){
+    state = E.fresh(godId);
+    deck = E.buildDeck(DECK);
+    index = 0; ended = false;
+    $('end').classList.add('hidden');
+    $('title').textContent = 'Temple of ' + E.GODS[state.god].name;
+    render(); deal();
+  }
+
+  const card = $('card');
+  card.addEventListener('pointerdown', e => {
+    if (ended || busy || !deck[index]) return;
+    dragging = { x: e.clientX, dx: 0 };
+    card.classList.add('dragging');
+    card.setPointerCapture(e.pointerId);
+  });
+  card.addEventListener('pointermove', e => {
+    if (!dragging) return;
+    dragging.dx = e.clientX - dragging.x;
+    card.style.transform = 'translateX(' + dragging.dx + 'px) rotate(' + (dragging.dx / 40) + 'deg)';
+  });
+  function endDrag(){
+    if (!dragging) return;
+    const dx = dragging.dx;
+    dragging = null;
+    card.classList.remove('dragging');
+    if (dx <= -70 && !$('left').disabled) { act('left'); return; }
+    if (dx >= 70 && !$('right').disabled) { act('right'); return; }
+    card.style.transform = '';
+  }
+  card.addEventListener('pointerup', endDrag);
+  card.addEventListener('pointercancel', endDrag);
+  card.addEventListener('pointerleave', endDrag);
+
+  $('left').addEventListener('click', () => act('left'));
+  $('right').addEventListener('click', () => act('right'));
+
+  const wanted = new URLSearchParams(location.search).get('god');
+  if (GOD_IDS.indexOf(wanted) >= 0) begin(wanted);
+  else location.replace('gods.html');
+})();
+</script>
+</body>
+</html>
