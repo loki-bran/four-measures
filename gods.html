@@ -31,6 +31,7 @@
   .btn { font:inherit; color:#16181d; background:var(--gold); border:0; border-radius:10px; padding:12px 16px; cursor:pointer; }
   .btn:hover { filter:brightness(1.08); }
   .btn.big { font-size:15px; padding:15px 30px; letter-spacing:.12em; text-transform:uppercase; }
+  .btn:disabled { opacity:.45; cursor:default; filter:grayscale(.5); }
   .hidden { display:none; }
   @media (max-width:560px){ .wrap{ padding:16px 14px 26px; } }
 </style>
@@ -51,8 +52,7 @@
 
     <p class="line" id="line">Press the button when you are ready.</p>
     <div class="startbar">
-      <button class="btn big" id="call">Call the gods</button>
-      <button class="btn big hidden" id="start">Begin your priesthood</button>
+      <button class="btn big" id="go">Call the gods</button>
     </div>
   </section>
 </div>
@@ -75,37 +75,45 @@
     });
   });
 
-  // The photos cycle until the player calls the gods, then settle on the drawn one.
-  let i = 0, drawn = null;
-  const timer = setInterval(function(){
-    frames.forEach(function(img){ img.classList.remove('on'); });
-    frames[i % frames.length].classList.add('on');
-    i += 1;
-  }, 110);
+  // The carousel stands still until the player calls the gods. Then it turns for
+  // ten seconds, stops, and the same button becomes Begin your priesthood.
+  const SPIN_MS = 10000;
+  const go = $('go');
+  let i = 0, drawn = null, spinning = false;
+
+  frames[0].classList.add('on');   // stagnant: one photo stands in the frame
 
   function settle(){
-    clearInterval(timer);
+    spinning = false;
     frames.forEach(function(img){
       img.classList.remove('on');
       img.classList.toggle('won', img.getAttribute('data-god') === drawn);
     });
     const god = window.Engine && window.Engine.GODS[drawn];
     $('line').textContent = 'You are the priest/priestess of ' + (god ? god.name : drawn) + '.';
-    const start = $('start');
-    start.classList.remove('hidden');
-    start.onclick = function(){ location.href = 'game.html?god=' + drawn + '&v=14'; };
+    go.disabled = false;
+    go.removeAttribute('aria-busy');
+    go.textContent = 'Begin your priesthood';
+    go.onclick = function(){ location.href = 'game.html?god=' + drawn + '&v=14'; };
   }
 
   function callGods(){
-    if (drawn) return;
+    if (drawn || spinning) return;
     drawn = want || pickGod();
-    $('call').classList.add('hidden');
+    spinning = true;
+    go.disabled = true;
+    go.setAttribute('aria-busy', 'true');
     $('line').innerHTML = 'The thread is turning...<span class="fate">The fates are weaving your destiny.</span>';
-    setTimeout(settle, 1600);   // the thread turns, then the button becomes Begin your priesthood
+    const timer = setInterval(function(){
+      frames.forEach(function(img){ img.classList.remove('on'); });
+      frames[i % frames.length].classList.add('on');
+      i += 1;
+    }, 110);
+    setTimeout(function(){ clearInterval(timer); settle(); }, SPIN_MS);
   }
 
-  $('call').onclick = callGods;
-  if (want){ drawn = want; setTimeout(settle, 1700); }   // ?god= preview skips the call
+  go.onclick = callGods;
+  if (want){ drawn = want; setTimeout(settle, 900); }   // ?god= preview skips the call
 })();
 </script>
 </body>
