@@ -11,11 +11,13 @@
   .wrap { max-width:980px; margin:0 auto; padding:20px; }
   .board { background:linear-gradient(180deg,rgba(255,255,255,.035),rgba(255,255,255,.008)); border:1px solid #2d3547; border-radius:16px; padding:18px; box-shadow:0 18px 60px rgba(0,0,0,.35); }
 
-  /* Ella's sketch, 12-05: the title across the top, the framed portrait under
-     it with Boon and Curse stacked to its right, a rule under the lot. */
+  /* Ella's sketch, 12-05, corrected the same night: the framed portrait on the
+     left, and the title "Temple of <god>" sits with it in the same row, above
+     Boon and Curse, a rule under the lot. */
   .templehead { margin-bottom:18px; }
-  .templehead h1 { font-family:Georgia, serif; font-weight:500; letter-spacing:.05em; margin:0 0 12px; color:#f4dfad; font-size:clamp(22px,4.6vw,32px); text-align:center; }
+  .templehead h1 { font-family:Georgia, serif; font-weight:500; letter-spacing:.05em; margin:0 0 6px; color:#f4dfad; font-size:clamp(20px,4.2vw,30px); text-align:left; }
   .templebody { display:flex; align-items:center; gap:14px; }
+  .templetext { flex:1 1 auto; min-width:0; }
   .templehead .seal { width:76px; height:76px; flex:0 0 auto; border-radius:10px; border:1px solid rgba(212,168,67,.45); object-fit:cover; }
   .templehead .deityfx { font-size:13px; line-height:1.6; color:#b9c2d2; }
   .templehead .deityfx .boon { color:#9fd8b6; }
@@ -68,12 +70,14 @@
 <div class="wrap">
   <div class="board" id="board">
     <div class="templehead">
-      <h1 id="templeName">Temple of —</h1>
       <div class="templebody">
         <img class="seal" id="seal" src="img/zeus.jpg?v=2" alt="The temple's god">
-        <div class="deityfx">
-          <div class="boon" id="boon">Boon: —</div>
-          <div class="curse" id="curse">Curse: —</div>
+        <div class="templetext">
+          <h1 id="templeName">Temple of —</h1>
+          <div class="deityfx">
+            <div class="boon" id="boon">Boon: —</div>
+            <div class="curse" id="curse">Curse: —</div>
+          </div>
         </div>
       </div>
       <div class="rule"></div>

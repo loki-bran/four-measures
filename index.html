@@ -3,43 +3,61 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Temple of</title>
+<title>Olympus — A game of fate</title>
 <style>
-  :root { --bg:#0b0e14; --ink:#f4dfad; --gold:#d4a843; }
+  :root { --bg:#0b0e14; --ink:#f4dfad; --gold:#d4a843; --dim:#8b96ab; }
   * { box-sizing:border-box; }
-  html, body { height:100%; margin:0; }
+  html, body { min-height:100%; margin:0; }
   body {
     min-height:100svh; display:flex; flex-direction:column; align-items:center; justify-content:center;
-    padding:24px; text-align:center;
+    padding:28px 24px; text-align:center;
     background:radial-gradient(circle at 50% 18%, #232a3c 0%, #121722 48%, var(--bg) 100%);
     color:var(--ink); font-family: Georgia, serif;
   }
-  .glyph { color:var(--gold); letter-spacing:.34em; font-size:22px; opacity:.85; margin-bottom:26px; }
-  h1 { margin:0; font-weight:400; letter-spacing:.04em; font-size:clamp(42px,11vw,84px); color:#f4dfad; }
-  .temple { margin-top:30px; display:flex; flex-direction:column; align-items:center; gap:14px; }
+  /* Thin gold corner rules, Ella's mock. */
+  .page { position:relative; width:min(560px,100%); padding:34px 22px 30px; }
+  .page::before, .page::after {
+    content:""; position:absolute; width:26px; height:26px; border:1px solid rgba(212,168,67,.55);
+  }
+  .page::before { top:0; left:0; border-right:0; border-bottom:0; }
+  .page::after { bottom:0; right:0; border-left:0; border-top:0; }
+
+  .eyebrow { color:var(--dim); font-family:ui-monospace,Menlo,Consolas,monospace;
+             font-size:11px; letter-spacing:.28em; text-transform:uppercase; }
+  .glyph { color:var(--gold); letter-spacing:.34em; font-size:20px; opacity:.85; margin:20px 0 18px; }
+  h1 { margin:0; font-weight:400; letter-spacing:.10em; font-size:clamp(44px,13vw,92px); color:#f4dfad; }
+  .watch { margin:14px 0 0; color:var(--gold); font-size:clamp(12px,2.6vw,14px); letter-spacing:.30em; text-transform:uppercase; }
+  .brief { margin:22px auto 0; max-width:38ch; color:#b6bfd0; font-family:ui-monospace,Menlo,Consolas,monospace;
+           font-size:12.5px; line-height:1.75; }
+  .temple { margin-top:30px; display:flex; flex-direction:column; align-items:center; gap:12px; }
   .choose {
     display:inline-flex; align-items:center; justify-content:center;
     min-width:min(340px,78vw); padding:15px 26px;
     border:1px solid var(--gold); border-radius:6px;
-    background:linear-gradient(180deg,#1c2334,#141a26);
-    color:var(--ink); font-family:Georgia, serif; font-size:clamp(15px,3.4vw,19px);
-    letter-spacing:.16em; text-transform:uppercase; text-decoration:none;
+    background:linear-gradient(180deg,#d9b054,#c69a35);
+    color:#1a1408; font-family:Georgia, serif; font-size:clamp(14px,3.2vw,17px);
+    letter-spacing:.20em; text-transform:uppercase; text-decoration:none;
     box-shadow:0 0 0 1px rgba(212,168,67,.08), 0 14px 40px rgba(0,0,0,.35);
     transition:filter .2s ease, box-shadow .2s ease, transform .2s ease;
   }
   .choose:hover, .choose:focus-visible {
-    filter:brightness(1.1); transform:translateY(-1px);
+    filter:brightness(1.08); transform:translateY(-1px);
     box-shadow:0 0 0 1px rgba(212,168,67,.25), 0 0 28px rgba(212,168,67,.20), 0 14px 40px rgba(0,0,0,.35);
   }
-  .note { margin-top:10px; max-width:34ch; color:#77839a; font-family:ui-monospace, Menlo, Consolas, monospace; font-size:12px; line-height:1.6; }
+  .note { color:#77839a; font-family:ui-monospace, Menlo, Consolas, monospace; font-size:11.5px; line-height:1.6; }
 </style>
 </head>
 <body>
-  <div class="glyph">&#9670; &#9671; &#9670;</div>
-  <h1>Temple of</h1>
-  <div class="temple">
-    <a class="choose" href="gods.html">Meet your God</a>
-    <div class="note">The god is drawn at random. You serve whoever answers.</div>
+  <div class="page">
+    <div class="eyebrow">A game of fate &middot; Olympus awaits</div>
+    <div class="glyph">&#9670; &#9671; &#9670;</div>
+    <h1>OLYMPUS</h1>
+    <p class="watch">The gods are watching</p>
+    <p class="brief">A temple does not stand on faith alone. Feed its people, keep the rites, and hold enough coin to survive the winter. Eight cards decide the reign. Balance the three bars and the god who answered may keep you.</p>
+    <div class="temple">
+      <a class="choose" href="gods.html?v=14">Meet your god</a>
+      <div class="note">The god is drawn at random. You serve whoever answers.</div>
+    </div>
   </div>
 </body>
 </html>
