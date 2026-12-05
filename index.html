@@ -52,14 +52,44 @@
   .hidden { display:none; }
   .btn { font:inherit; color:#16181d; background:var(--gold); border:0; border-radius:10px; padding:12px 16px; cursor:pointer; }
   .btn:hover { filter:brightness(1.08); }
+  .temple { margin:0 auto; max-width:560px; min-height:calc(100vh - 210px); display:flex; flex-direction:column; justify-content:center; align-items:center; text-align:center; padding:60px 24px 48px; border:1px solid #2d3547; border-radius:18px; background:linear-gradient(180deg,#1b202d,#121722); box-shadow:0 18px 60px rgba(0,0,0,.35); }
+  .temple .glyph { font-size:40px; letter-spacing:.34em; color:var(--gold); opacity:.8; }
+  .temple .note { margin-top:16px; color:#77839a; font-size:12px; line-height:1.6; }
+  .btn.big { margin-top:28px; font-size:15px; padding:15px 24px; letter-spacing:.1em; text-transform:uppercase; }
+  .reel { overflow:hidden; border:1px solid #2d3547; border-radius:16px; background:#0f141d; }
+  .reel-strip { display:flex; will-change:transform; }
+  .reel-item { padding:70px 18px; text-align:center; }
+  .reel-item .gname { font-family:Georgia,serif; font-size:clamp(34px,9vw,60px); color:#f4dfad; }
+  .reel-item .gdom { margin-top:8px; color:#8f9bad; font-size:11px; letter-spacing:.16em; text-transform:uppercase; }
+  .chooserHint { margin-top:12px; text-align:center; font-size:12px; color:#77839a; }
+  .reveal { margin-top:20px; text-align:center; }
+  .banner { display:inline-block; padding:12px 20px; border:1px solid #604f2e; border-radius:10px; background:#211c14; color:#f4dfad; font-family:Georgia,serif; font-size:clamp(17px,3.6vw,22px); }
+  .reveal .btn { margin-top:16px; }
+
   @media (max-width:560px){ .meter { grid-template-columns:64px 1fr 44px; } .wrap{ padding:16px; } }
 </style>
 </head>
 <body>
 <div class="wrap">
-  <h1>Four Measures</h1>
-  <div class="sub">A priest's four measures against the dark.</div>
-  <div class="board">
+  <h1 id="title">Temple of</h1>
+  <div class="sub" id="sub">Four measures. One year. No second chance.</div>
+
+  <section class="temple" id="temple">
+    <div class="glyph">&#9670; &#9671; &#9670;</div>
+    <button class="btn big" id="choose">Choose your god</button>
+    <div class="note">The god is drawn at random. You serve whoever answers.</div>
+  </section>
+
+  <section class="hidden" id="chooser">
+    <div class="reel" id="reel"><div class="reel-strip" id="reelStrip"></div></div>
+    <div class="chooserHint" id="chooserHint">The god is drawing near.</div>
+    <div class="reveal hidden" id="reveal">
+      <div class="banner" id="banner">You are the priest/priestess of &#8212;</div>
+      <button class="btn big" id="start">Start the reign</button>
+    </div>
+  </section>
+
+  <div class="board hidden" id="board">
     <div class="topline">
       <div class="chip" id="coin">500 coins</div>
       <div class="chip season" id="season">Spring</div>
@@ -72,9 +102,8 @@
     </div>
     <div class="godcard" id="godcard">
       <h2 id="godName">The god is not yet named.</h2>
-      <div class="domain" id="godDomain">Begin the reign and the god will draw you.</div>
-      <div class="rule"><b>Boon.</b> <span id="godBoon">—</span></div>
-      <div class="rule"><b>Curse.</b> <span id="godCurse">—</span></div>
+      <div class="domain" id="godDomain">Choose a god and the temple opens.</div>
+      <div class="rule" id="godPriest">You are the priest/priestess of &#8212;.</div>
     </div>
     <div class="scene" id="scene">
       <div class="card" id="card">
@@ -98,12 +127,12 @@
     <div class="log" id="log">No move yet.</div>
     <div class="end hidden" id="end"></div>
     <div style="margin-top:14px;">
-      <button class="btn" id="begin">Begin the reign</button>
+      <button class="btn hidden" id="begin">Choose another god</button>
     </div>
   </div>
 </div>
-<script src="deck.js"></script>
-<script src="engine.js"></script>
+<script src="deck.js?v=7"></script>
+<script src="engine.js?v=7"></script>
 <script>
 (function(){
   const E = window.Engine;
@@ -133,7 +162,11 @@
     $('coin').textContent = s.coin + ' coins';
     $('season').textContent = E.seasonOf(s).replace(/^./, c => c.toUpperCase());
     const god = E.GODS[s.god];
-    if (god) { $('godName').textContent = god.name; $('godDomain').textContent = god.domain; $('godBoon').textContent = god.boon.text; $('godCurse').textContent = god.curse.text; }
+    if (god) {
+      $('godName').textContent = god.name;
+      $('godDomain').textContent = god.domain;
+      $('godPriest').textContent = 'You are the priest/priestess of ' + god.name + '.';
+    }
     $('turn').textContent = ended ? 'Reign ended' : 'Draw ' + (s.draws + 1) + ' of ' + E.RUN;
     if (ended) {
       $('left').disabled = true; $('right').disabled = true;
@@ -187,14 +220,67 @@
     }, 200);
   }
 
-  function begin(){
-    const ids = ['zeus','poseidon','hades'];
-    state = E.fresh(ids[Math.floor(Math.random()*ids.length)]);
+  const GOD_IDS = ['zeus','poseidon','hades'];
+  function pickGod(){ return GOD_IDS[Math.floor(Math.random()*GOD_IDS.length)]; }
+
+  function begin(godId){
+    state = E.fresh(godId || pickGod());
     deck = E.buildDeck(DECK);
     index = 0; ended = false;
     $('end').classList.add('hidden');
-    $('begin').textContent = 'Restart the reign';
+    $('title').textContent = 'Temple of ' + E.GODS[state.god].name;
+    $('begin').classList.remove('hidden');
     render(); deal();
+  }
+
+  function showBoard(godId){
+    $('temple').classList.add('hidden');
+    $('chooser').classList.add('hidden');
+    $('board').classList.remove('hidden');
+    begin(godId);
+    window.scrollTo(0, 0);
+  }
+
+  // The start: Temple of -> Choose your god -> a reel that sprints, then slows,
+  // and lands on a randomly chosen god (Xenia, 2026-12-05).
+  let spinning = false;
+  function spin(){
+    if (spinning) return;
+    spinning = true;
+    const target = pickGod();
+    $('temple').classList.add('hidden');
+    $('reveal').classList.add('hidden');
+    $('chooserHint').textContent = 'The god is drawing near.';
+    $('chooser').classList.remove('hidden');
+    const strip = $('reelStrip');
+    const reel = $('reel');
+    const w = reel.clientWidth;
+    const cycles = 7;
+    const order = [];
+    for (let c = 0; c < cycles; c++) GOD_IDS.forEach(id => order.push(id));
+    for (let i = 0; i <= GOD_IDS.indexOf(target); i++) order.push(GOD_IDS[i]);
+    strip.innerHTML = order.map(function(id){
+      const g = E.GODS[id];
+      return '<div class="reel-item" style="flex:0 0 ' + w + 'px;width:' + w + 'px">' +
+        '<div class="gname">' + g.name + '</div><div class="gdom">' + g.domain + '</div></div>';
+    }).join('');
+    strip.style.transition = 'none';
+    strip.style.transform = 'translateX(0px)';
+    void strip.offsetWidth;
+    const final = order.length - 1;
+    strip.style.transition = 'transform 2.6s cubic-bezier(.12,.66,.08,1)';
+    strip.style.transform = 'translateX(' + (-final * w) + 'px)';
+    let landed = false;
+    function land(){
+      if (landed) return;
+      landed = true; spinning = false;
+      $('chooserHint').textContent = 'The god has drawn you.';
+      $('banner').textContent = 'You are the priest/priestess of ' + E.GODS[target].name + '.';
+      $('reveal').classList.remove('hidden');
+      $('start').onclick = function(){ showBoard(target); };
+    }
+    strip.addEventListener('transitionend', land, { once: true });
+    setTimeout(land, 2900);
   }
 
   // swipe: drag the card, release past the threshold
@@ -225,8 +311,15 @@
 
   $('left').addEventListener('click', () => act('left'));
   $('right').addEventListener('click', () => act('right'));
-  $('begin').addEventListener('click', begin);
-  if (location.search.includes('auto')) begin();
+  $('begin').addEventListener('click', function(){
+    $('board').classList.add('hidden');
+    $('reveal').classList.add('hidden');
+    $('chooser').classList.add('hidden');
+    $('temple').classList.remove('hidden');
+    $('title').textContent = 'Temple of';
+  });
+  $('choose').addEventListener('click', spin);
+  if (location.search.includes('auto')) showBoard(pickGod());
 })();
 </script>
 </body>
