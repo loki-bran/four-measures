@@ -84,3 +84,19 @@ let s2 = E.fresh('zeus');
 for (let i=0;i<8;i++){ s2 = E.play(s2, DECK[i], 'right').state; if(s2.over) break; }
 assert(s2.draws > 0 && s2.draws <= 8, 'draw count');
 console.log('ENGINE CHECKS PASS');
+
+// a literal "-50%" on a meter halves it; it does not subtract fifty points
+const winter = card('n34');
+function halvedFrom(food){
+  const st = E.fresh('hades'); st.bars.food = food; st.draws = 7;
+  const out = E.play(st, winter, 'left');
+  assert(out.state.bars.food === Math.floor(food * 0.5), 'food ' + food + ' halved to ' + out.state.bars.food);
+  assert(out.state.bars.people === 20, 'say no costs people: ' + out.state.bars.people);
+  return out.state;
+}
+halvedFrom(50);
+halvedFrom(90);
+assert(halvedFrom(1).over === true, 'a 1% granary halved is empty');
+assert(halvedFrom(60).over === false, 'a 60% granary halved survives');
+console.log('ZERO CHECKS PASS');
+

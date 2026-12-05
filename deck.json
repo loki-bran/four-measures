@@ -639,8 +639,10 @@
   "left": {
    "t": "Say no",
    "fx": {
-    "food": -50,
     "people": -20
+   },
+   "mul": {
+    "food": 0.5
    }
   },
   "right": {

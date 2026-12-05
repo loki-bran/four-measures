@@ -1,4 +1,4 @@
-window.DECK = [
+var DECK = [
  {
   "id": "n01",
   "text": "The grain stores will not last the winter.",
@@ -639,8 +639,10 @@ window.DECK = [
   "left": {
    "t": "Say no",
    "fx": {
-    "food": -50,
     "people": -20
+   },
+   "mul": {
+    "food": 0.5
    }
   },
   "right": {
@@ -652,4 +654,5 @@ window.DECK = [
   }
  }
 ];
+if (typeof window !== "undefined") window.DECK = DECK;
 if (typeof module !== "undefined") module.exports = DECK;

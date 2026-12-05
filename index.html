@@ -131,8 +131,8 @@
     </div>
   </div>
 </div>
-<script src="deck.js?v=7"></script>
-<script src="engine.js?v=7"></script>
+<script src="deck.js?v=8"></script>
+<script src="engine.js?v=8"></script>
 <script>
 (function(){
   const E = window.Engine;
@@ -149,6 +149,7 @@
     const parts = [];
     const fx = opt.fx || {};
     BARS.forEach(b => { if (fx[b]) parts.push(NAMES[b] + ' ' + fmt(fx[b])); });
+    if (opt.mul) BARS.forEach(b => { if (opt.mul[b]) parts.push(NAMES[b] + ' halved'); });
     if (opt.coins) parts.push('Coins ' + (opt.coins > 0 ? '+' : '') + opt.coins);
     return parts.join(' · ');
   }

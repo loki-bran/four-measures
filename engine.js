@@ -76,8 +76,19 @@
       people: opt.fx && opt.fx.people ? opt.fx.people : 0,
       food: opt.fx && opt.fx.food ? opt.fx.food : 0,
       faith: opt.fx && opt.fx.faith ? opt.fx.faith : 0,
-      coin: opt.coins || 0
+      coin: opt.coins || 0,
+      mul: opt.mul || {}
     };
+  }
+
+  // A "-50%" on a meter means the meter is halved, not that fifty points come
+  // off it. Those are different cards: fifty points kills a 50% bar, halving
+  // leaves 25. Xenia's ruling, 12-05.
+  function applyMul(bars, mul) {
+    if (!mul) return;
+    BARS.forEach(function (b) {
+      if (mul[b]) bars[b] = Math.floor(bars[b] * mul[b]);
+    });
   }
 
   function applyAdd(state, add, label) {
@@ -107,6 +118,7 @@
     BARS.forEach(function (b) {
       if (d[b]) next.bars[b] += d[b];
     });
+    applyMul(next.bars, opt.mul);
     if (d.coin) next.coin += d.coin;
 
     next.draws += 1;
@@ -174,7 +186,7 @@
 
   return {
     BARS: BARS, START: START, COIN0: COIN0, RUN: RUN, GODS: GODS,
-    fresh: fresh, clone: clone, affordable: affordable, rawDeltas: rawDeltas,
+    fresh: fresh, clone: clone, affordable: affordable, rawDeltas: rawDeltas, applyMul: applyMul,
     dead: dead, play: play, ending: ending, ENDINGS: ENDINGS,
     SEASONS: SEASONS, SEASON_DRAWS: SEASON_DRAWS, seasonOf: seasonOf, buildDeck: buildDeck
   };

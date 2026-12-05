@@ -9,8 +9,10 @@ season turns every two draws with one season card per turn of the year.
 - Any bar reaching **0% or 100%** ends the run, and each wall has its own ending line.
 - **Coin** is a purse, not a bar. Start at **500 coins**. An option you cannot afford is
   disabled, and hitting 0 coins does not end the run by itself.
-- **Card points:** one printed point = **20 percentage points**. Boons and curses are
+- **Card points:** one printed point = **1 percentage point**. Boons and curses are
   **10 percentage points** or 100 coins.
+- **Relative changes:** a printed "-50%" on a meter means the meter is halved, not
+  that fifty points come off it. Halving rounds down, so a 1% granary halved is empty.
 - **Run length:** **8 draws**. Seasons run two draws each, so a reign is one year:
   spring (draws 1-2), summer (3-4), autumn (5-6), winter (7-8).
 
