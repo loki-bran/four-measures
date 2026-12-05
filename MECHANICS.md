@@ -8,7 +8,8 @@ These are the rules I am building the 30-card deck against. Xenia's rulings 2026
 - **Card points:** one printed point = **20 percentage points**. A card that says `people +1` prints `people +20%`. A boon or curse is fixed at **10 percentage points** (half a card point).
 - **Run length for the trial:** **8 draws**. The deck is a shuffle bag; when it empties, reshuffle. With 30 cards an 8-draw trial will not normally cycle.
 - **Win:** finish the 8 draws with People, Food and Faith all strictly between 0% and 100%.
-- **Over 100%:** no living state sits above 100%. The bar can flash past the top on the killing move, but reaching 100 ends the run in the same frame. 100 is a wall, not a soft cap.
+- **Over 100%:** no living state sits above 100%. The bar can flash past the top on the killing move (a boon can push it to 110 for that frame), but reaching 100 ends the run in the same frame. 100 is a wall, not a soft cap.
+- **Endings:** every run that ends prints a line for the meter and the side it hit. The six lines in `engine.js` (`ENDINGS`) are stubs that name the state plainly; Xenia writes the real ones over them without changing any rule.
 - **God-neutral normal cards:** every priest sees the same dilemmas. The god changes only the reveal, the boon, the curse, and which divine encounters can land.
 - **Trial gods:** Zeus, Poseidon, Hades. One boon line and one curse line under each god's photo.
 - **Divine encounters** are shuffled into the deck as a random subset; the priest does not meet all of them in one run.

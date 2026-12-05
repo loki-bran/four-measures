@@ -133,6 +133,23 @@
     return { state: next, option: opt, deltas: d };
   }
 
+  // Stub endings. Xenia is writing the real ones; each line names what the
+  // state actually is, so a placeholder can be swapped without changing rules.
+  const ENDINGS = {
+    people: {
+      0: 'The city empties. What is left of it walks out through the gate, and the altar fire goes with them.',
+      100: 'Overcrowded. The walls hold more people than the fields can feed, and the grain runs out before the patience does.'
+    },
+    food: {
+      0: 'The granaries are bare. Hunger takes the weakest first and the rule of the city last.',
+      100: 'The granaries burst. The surplus rots where it stands, rats and damp take it, and the city is left celebrating a harvest it can no longer eat.'
+    },
+    faith: {
+      0: 'The fire on the altar is out. No one swears an oath now, and a city without an oath is only a crowd inside a wall.',
+      100: 'The city becomes a temple. Every hour goes to the altar, the fields go untended, and the walls stand over a congregation with nothing under it.'
+    }
+  };
+
   function ending(state) {
     if (!state.over) {
       if (state.draws >= RUN) return { title: 'The four measures hold.', body: 'You finish the reign with the city still standing.' };
@@ -142,12 +159,13 @@
     const names = { people: 'People', food: 'Food', faith: 'Faith' };
     const b = broken[0];
     const at = state.bars[b] <= 0 ? '0%' : '100%';
-    return { title: names[b] + ' at ' + at + '.', body: 'The reign ends here. The other measures do not save it.' };
+    const line = ENDINGS[b][state.bars[b] <= 0 ? 0 : 100];
+    return { title: names[b] + ' at ' + at + '.', body: line + ' The reign ends here; the other measures do not save it.' };
   }
 
   return {
     BARS: BARS, START: START, COIN0: COIN0, RUN: RUN, GODS: GODS,
     fresh: fresh, clone: clone, affordable: affordable, rawDeltas: rawDeltas,
-    dead: dead, play: play, ending: ending
+    dead: dead, play: play, ending: ending, ENDINGS: ENDINGS
   };
 }));

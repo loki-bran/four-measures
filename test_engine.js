@@ -32,6 +32,25 @@ let over = E.play(edge, card('n01'), 'left');
 assert(over.state.bars.people >= 100, 'over 100 prints the value');
 assert(over.state.over, 'over 100 is dead');
 
+// both walls end the run, and each prints its own ending text
+let hi = E.fresh('zeus'); hi.bars.people = 60;
+let hiR = E.play(hi, card('n01'), 'left');          // people 60+40 = 100
+assert(hiR.state.over && hiR.state.bars.people >= 100, "people at 100 ends the run: " + hiR.state.bars.people);
+const hiEnd = E.ending(hiR.state);
+assert(/Overcrowded/.test(hiEnd.body), '100 ending prints its own line: ' + hiEnd.body);
+
+let lo = E.fresh('zeus'); lo.bars.people = 40;
+let loR = E.play(lo, card('n01'), 'right');         // people 40-40 = 0
+assert(loR.state.over && loR.state.bars.people === 0, 'people at 0 ends the run');
+const loEnd = E.ending(loR.state);
+assert(loEnd.body !== hiEnd.body, 'a full meter and an empty meter print different endings');
+
+E.BARS.forEach(function (b) {
+  [0, 100].forEach(function (at) {
+    assert(E.ENDINGS[b][at] && E.ENDINGS[b][at].length > 40, 'ending text for ' + b + ' at ' + at);
+  });
+});
+
 // run length
 let s2 = E.fresh('zeus');
 for (let i=0;i<8;i++){ s2 = E.play(s2, DECK[i], 'right').state; if(s2.over) break; }
